@@ -19,56 +19,68 @@
 }
 
 /* ============================================================
-   M3 TONAL PALETTES — Source: #0D7C6B (Teal)
-   Finance-grade palette: cool neutrals + teal accent
+   M3 TONAL PALETTES — Monochrome + Accent
+   Neutral system with electric blue accent
    ============================================================ */
 :root {
-  /* Primary (teal - saturated) */
+  /* Primary (near-black → near-white, used for text/foreground) */
   --m3-primary-0: #000000;
-  --m3-primary-10: #002119;
-  --m3-primary-20: #00382D;
-  --m3-primary-25: #004538;
-  --m3-primary-30: #005243;
-  --m3-primary-40: #0A8A72;
-  --m3-primary-50: #1AA58A;
-  --m3-primary-60: #32C0A3;
-  --m3-primary-70: #56DBBA;
-  --m3-primary-80: #7CF4D2;
-  --m3-primary-90: #A6F4DE;
-  --m3-primary-95: #C0FAEC;
-  --m3-primary-99: #F1FFF9;
+  --m3-primary-10: #1A1A1A;
+  --m3-primary-20: #2D2D2D;
+  --m3-primary-30: #404040;
+  --m3-primary-40: #525252;
+  --m3-primary-50: #6B6B6B;
+  --m3-primary-60: #858585;
+  --m3-primary-70: #A0A0A0;
+  --m3-primary-80: #BDBDBD;
+  --m3-primary-90: #E0E0E0;
+  --m3-primary-95: #F0F0F0;
+  --m3-primary-99: #FAFAFA;
   --m3-primary-100: #FFFFFF;
 
-  /* Secondary (cool slate) */
+  /* Accent (electric blue — amounts, active states, progress) */
+  --m3-accent-0: #000000;
+  --m3-accent-10: #001A3D;
+  --m3-accent-20: #00337A;
+  --m3-accent-30: #004DB7;
+  --m3-accent-40: #2563EB;
+  --m3-accent-50: #4A7FF0;
+  --m3-accent-60: #709BF5;
+  --m3-accent-70: #96B7FA;
+  --m3-accent-80: #BCD3FF;
+  --m3-accent-90: #D6E5FF;
+  --m3-accent-95: #EBF1FF;
+  --m3-accent-99: #F8FAFF;
+  --m3-accent-100: #FFFFFF;
+
+  /* Secondary (neutral tones, merged from cool slate) */
   --m3-secondary-0: #000000;
-  --m3-secondary-10: #0E1D2A;
-  --m3-secondary-20: #1E3142;
-  --m3-secondary-25: #263D50;
-  --m3-secondary-30: #2E4A5E;
-  --m3-secondary-40: #4A6579;
-  --m3-secondary-50: #627F94;
-  --m3-secondary-60: #7C99AF;
-  --m3-secondary-70: #96B3C9;
-  --m3-secondary-80: #B1CEE4;
-  --m3-secondary-90: #CCE8FF;
-  --m3-secondary-95: #DDF2FF;
-  --m3-secondary-99: #F8FBFF;
+  --m3-secondary-10: #1A1A1A;
+  --m3-secondary-20: #2D2D2D;
+  --m3-secondary-30: #404040;
+  --m3-secondary-40: #525252;
+  --m3-secondary-50: #6B6B6B;
+  --m3-secondary-60: #858585;
+  --m3-secondary-70: #A0A0A0;
+  --m3-secondary-80: #BDBDBD;
+  --m3-secondary-90: #E0E0E0;
+  --m3-secondary-95: #F0F0F0;
+  --m3-secondary-99: #FAFAFA;
   --m3-secondary-100: #FFFFFF;
 
-  /* Tertiary (indigo-blue) */
+  /* Tertiary (removed — aliased to neutral for chip/container compatibility) */
   --m3-tertiary-0: #000000;
-  --m3-tertiary-10: #111428;
-  --m3-tertiary-20: #232844;
-  --m3-tertiary-25: #2C3252;
-  --m3-tertiary-30: #363C60;
-  --m3-tertiary-40: #4D5580;
-  --m3-tertiary-50: #656E9A;
-  --m3-tertiary-60: #7E87B4;
-  --m3-tertiary-70: #98A0CE;
-  --m3-tertiary-80: #B2BAE9;
-  --m3-tertiary-90: #CCD4FF;
-  --m3-tertiary-95: #DDE3FF;
-  --m3-tertiary-99: #F7F7FF;
+  --m3-tertiary-10: #1A1A1A;
+  --m3-tertiary-20: #2D2D2D;
+  --m3-tertiary-30: #404040;
+  --m3-tertiary-40: #525252;
+  --m3-tertiary-50: #6B6B6B;
+  --m3-tertiary-60: #858585;
+  --m3-tertiary-70: #A0A0A0;
+  --m3-tertiary-80: #BDBDBD;
+  --m3-tertiary-90: #E0E0E0;
+  --m3-tertiary-95: #F0F0F0;
+  --m3-tertiary-99: #FAFAFA;
   --m3-tertiary-100: #FFFFFF;
 
   /* Error */
@@ -86,44 +98,44 @@
   --m3-error-99: #FFFBFF;
   --m3-error-100: #FFFFFF;
 
-  /* Neutral (true cool gray) */
+  /* Neutral (true neutral gray — removed blue tint) */
   --m3-neutral-0: #000000;
-  --m3-neutral-4: #090A0B;
-  --m3-neutral-6: #0F1112;
-  --m3-neutral-10: #191C1E;
-  --m3-neutral-12: #1E2022;
-  --m3-neutral-17: #272A2C;
-  --m3-neutral-20: #2E3033;
-  --m3-neutral-22: #333538;
-  --m3-neutral-24: #383A3D;
-  --m3-neutral-30: #43474B;
-  --m3-neutral-40: #5C6065;
-  --m3-neutral-50: #75797F;
-  --m3-neutral-60: #8F9399;
-  --m3-neutral-70: #AAADB3;
-  --m3-neutral-80: #C5C8CE;
-  --m3-neutral-87: #D9DBE0;
-  --m3-neutral-90: #E1E4E8;
-  --m3-neutral-92: #E8EAEF;
-  --m3-neutral-94: #EEF0F4;
-  --m3-neutral-95: #F1F3F7;
-  --m3-neutral-96: #F4F6FA;
-  --m3-neutral-98: #F9FAFC;
-  --m3-neutral-99: #FCFDFE;
+  --m3-neutral-4: #0A0A0A;
+  --m3-neutral-6: #111111;
+  --m3-neutral-10: #1A1A1A;
+  --m3-neutral-12: #1F1F1F;
+  --m3-neutral-17: #2B2B2B;
+  --m3-neutral-20: #333333;
+  --m3-neutral-22: #383838;
+  --m3-neutral-24: #3D3D3D;
+  --m3-neutral-30: #4D4D4D;
+  --m3-neutral-40: #666666;
+  --m3-neutral-50: #808080;
+  --m3-neutral-60: #999999;
+  --m3-neutral-70: #B3B3B3;
+  --m3-neutral-80: #CCCCCC;
+  --m3-neutral-87: #DEDEDE;
+  --m3-neutral-90: #E6E6E6;
+  --m3-neutral-92: #EBEBEB;
+  --m3-neutral-94: #F0F0F0;
+  --m3-neutral-95: #F2F2F2;
+  --m3-neutral-96: #F5F5F5;
+  --m3-neutral-98: #FAFAFA;
+  --m3-neutral-99: #FCFCFC;
   --m3-neutral-100: #FFFFFF;
 
-  /* Neutral Variant (cool gray) */
+  /* Neutral Variant (true neutral gray) */
   --m3-neutral-variant-0: #000000;
-  --m3-neutral-variant-20: #2B3135;
-  --m3-neutral-variant-30: #41474D;
-  --m3-neutral-variant-40: #595F66;
-  --m3-neutral-variant-50: #727880;
-  --m3-neutral-variant-60: #8C929A;
-  --m3-neutral-variant-70: #A6ABB4;
-  --m3-neutral-variant-80: #C1C6CF;
-  --m3-neutral-variant-90: #DDE2EB;
-  --m3-neutral-variant-95: #ECF0F9;
-  --m3-neutral-variant-99: #FDFCFF;
+  --m3-neutral-variant-20: #333333;
+  --m3-neutral-variant-30: #4D4D4D;
+  --m3-neutral-variant-40: #666666;
+  --m3-neutral-variant-50: #808080;
+  --m3-neutral-variant-60: #999999;
+  --m3-neutral-variant-70: #B3B3B3;
+  --m3-neutral-variant-80: #CCCCCC;
+  --m3-neutral-variant-90: #E6E6E6;
+  --m3-neutral-variant-95: #F2F2F2;
+  --m3-neutral-variant-99: #FCFCFC;
   --m3-neutral-variant-100: #FFFFFF;
 }
 
@@ -131,19 +143,19 @@
    M3 LIGHT SCHEME — Semantic Tokens
    ============================================================ */
 :root {
-  /* Primary */
-  --md-sys-color-primary: var(--m3-primary-40);
-  --md-sys-color-on-primary: var(--m3-primary-100);
-  --md-sys-color-primary-container: var(--m3-primary-90);
-  --md-sys-color-on-primary-container: var(--m3-primary-10);
+  /* Primary (accent blue — interactive elements, amounts) */
+  --md-sys-color-primary: var(--m3-accent-40);
+  --md-sys-color-on-primary: var(--m3-accent-100);
+  --md-sys-color-primary-container: var(--m3-accent-90);
+  --md-sys-color-on-primary-container: var(--m3-accent-10);
 
-  /* Secondary */
+  /* Secondary (neutral) */
   --md-sys-color-secondary: var(--m3-secondary-40);
   --md-sys-color-on-secondary: var(--m3-secondary-100);
   --md-sys-color-secondary-container: var(--m3-secondary-90);
   --md-sys-color-on-secondary-container: var(--m3-secondary-10);
 
-  /* Tertiary */
+  /* Tertiary (neutral — removed) */
   --md-sys-color-tertiary: var(--m3-tertiary-40);
   --md-sys-color-on-tertiary: var(--m3-tertiary-100);
   --md-sys-color-tertiary-container: var(--m3-tertiary-90);
@@ -164,7 +176,7 @@
   --md-sys-color-outline-variant: var(--m3-neutral-variant-80);
   --md-sys-color-inverse-surface: var(--m3-neutral-20);
   --md-sys-color-inverse-on-surface: var(--m3-neutral-95);
-  --md-sys-color-inverse-primary: var(--m3-primary-80);
+  --md-sys-color-inverse-primary: var(--m3-accent-80);
   --md-sys-color-scrim: var(--m3-neutral-0);
   --md-sys-color-shadow: var(--m3-neutral-0);
 
@@ -182,25 +194,28 @@
   --md-sys-state-focus: 0.12;
   --md-sys-state-pressed: 0.12;
   --md-sys-state-dragged: 0.16;
+
+  /* Accent (convenience alias) */
+  --accent-blue: var(--m3-accent-40);
 }
 
 /* ============================================================
    M3 DARK SCHEME — Semantic Tokens
    ============================================================ */
 .dark {
-  /* Primary */
-  --md-sys-color-primary: var(--m3-primary-80);
-  --md-sys-color-on-primary: var(--m3-primary-20);
-  --md-sys-color-primary-container: var(--m3-primary-30);
-  --md-sys-color-on-primary-container: var(--m3-primary-90);
+  /* Primary (accent blue — interactive elements, amounts) */
+  --md-sys-color-primary: var(--m3-accent-60);
+  --md-sys-color-on-primary: var(--m3-accent-10);
+  --md-sys-color-primary-container: var(--m3-accent-30);
+  --md-sys-color-on-primary-container: var(--m3-accent-90);
 
-  /* Secondary */
+  /* Secondary (neutral) */
   --md-sys-color-secondary: var(--m3-secondary-80);
   --md-sys-color-on-secondary: var(--m3-secondary-20);
   --md-sys-color-secondary-container: var(--m3-secondary-30);
   --md-sys-color-on-secondary-container: var(--m3-secondary-90);
 
-  /* Tertiary */
+  /* Tertiary (neutral — removed) */
   --md-sys-color-tertiary: var(--m3-tertiary-80);
   --md-sys-color-on-tertiary: var(--m3-tertiary-20);
   --md-sys-color-tertiary-container: var(--m3-tertiary-30);
@@ -221,7 +236,7 @@
   --md-sys-color-outline-variant: var(--m3-neutral-variant-30);
   --md-sys-color-inverse-surface: var(--m3-neutral-90);
   --md-sys-color-inverse-on-surface: var(--m3-neutral-20);
-  --md-sys-color-inverse-primary: var(--m3-primary-40);
+  --md-sys-color-inverse-primary: var(--m3-accent-40);
   --md-sys-color-scrim: var(--m3-neutral-0);
   --md-sys-color-shadow: var(--m3-neutral-0);
 
@@ -239,6 +254,9 @@
   --md-sys-state-focus: 0.12;
   --md-sys-state-pressed: 0.12;
   --md-sys-state-dragged: 0.16;
+
+  /* Accent (convenience alias) */
+  --accent-blue: var(--m3-accent-60);
 }
 
 /* ============================================================
@@ -279,17 +297,17 @@
    ============================================================ */
 :root {
   /* Display */
-  --md-sys-typescale-display-large: 500 3.5625rem/1.12 "Geist", sans-serif;
-  --md-sys-typescale-display-medium: 500 2.8125rem/1.16 "Geist", sans-serif;
-  --md-sys-typescale-display-small: 500 2.25rem/1.22 "Geist", sans-serif;
+  --md-sys-typescale-display-large: 600 3.5625rem/1.12 "Geist", sans-serif;
+  --md-sys-typescale-display-medium: 600 2.8125rem/1.16 "Geist", sans-serif;
+  --md-sys-typescale-display-small: 600 2.25rem/1.22 "Geist", sans-serif;
 
   /* Headline */
-  --md-sys-typescale-headline-large: 500 2rem/1.25 "Geist", sans-serif;
-  --md-sys-typescale-headline-medium: 500 1.75rem/1.29 "Geist", sans-serif;
-  --md-sys-typescale-headline-small: 500 1.5rem/1.33 "Geist", sans-serif;
+  --md-sys-typescale-headline-large: 600 2rem/1.25 "Geist", sans-serif;
+  --md-sys-typescale-headline-medium: 600 1.75rem/1.29 "Geist", sans-serif;
+  --md-sys-typescale-headline-small: 600 1.5rem/1.33 "Geist", sans-serif;
 
   /* Title */
-  --md-sys-typescale-title-large: 500 1.375rem/1.27 "Geist", sans-serif;
+  --md-sys-typescale-title-large: 600 1.375rem/1.27 "Geist", sans-serif;
   --md-sys-typescale-title-medium: 600 1rem/1.5 "Geist", sans-serif;
   --md-sys-typescale-title-small: 600 0.875rem/1.43 "Geist", sans-serif;
 
@@ -299,9 +317,9 @@
   --md-sys-typescale-body-small: 400 0.75rem/1.33 "Geist", sans-serif;
 
   /* Label */
-  --md-sys-typescale-label-large: 600 0.875rem/1.43 "Geist", sans-serif;
-  --md-sys-typescale-label-medium: 600 0.75rem/1.33 "Geist", sans-serif;
-  --md-sys-typescale-label-small: 600 0.6875rem/1.45 "Geist", sans-serif;
+  --md-sys-typescale-label-large: 500 0.875rem/1.43 "Geist", sans-serif;
+  --md-sys-typescale-label-medium: 500 0.75rem/1.33 "Geist", sans-serif;
+  --md-sys-typescale-label-small: 500 0.6875rem/1.45 "Geist", sans-serif;
 }
 
 /* ============================================================
@@ -333,7 +351,7 @@
    ============================================================ */
 :root {
   --accent: var(--md-sys-color-primary);
-  --accent-hover: var(--m3-primary-30);
+  --accent-hover: var(--m3-accent-30);
   --surface: var(--md-sys-color-surface);
   --surface-elevated: var(--md-sys-color-surface-container);
   --surface-subtle: var(--md-sys-color-surface-container-low);
@@ -342,12 +360,12 @@
   --text-muted: var(--md-sys-color-outline);
   --border: var(--md-sys-color-outline-variant);
   --input-border: var(--md-sys-color-outline);
-  --ring: rgba(10, 138, 114, 0.15);
+  --ring: rgba(37, 99, 235, 0.15);
 }
 
 .dark {
-  --accent-hover: var(--m3-primary-70);
-  --ring: rgba(124, 244, 210, 0.15);
+  --accent-hover: var(--m3-accent-70);
+  --ring: rgba(112, 155, 245, 0.15);
 }
 
 /* ============================================================
@@ -386,19 +404,18 @@ input[type="number"] {
 }
 
 /* ============================================================
-   M3 CARD COMPONENTS (border-first, finance aesthetic)
+   M3 CARD COMPONENTS (borderless, shadow-first)
    ============================================================ */
 .card {
   background: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-medium);
+  box-shadow: var(--md-sys-elevation-1);
 }
 
 .card-elevated {
   background: var(--md-sys-color-surface-container);
-  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-medium);
-  box-shadow: var(--md-sys-elevation-1);
+  box-shadow: var(--md-sys-elevation-2);
 }
 
 /* ============================================================
@@ -576,27 +593,6 @@ input:focus, select:focus {
 
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.4) saturate(0.5);
-}
-
-/* ============================================================
-   TAB STYLES (Bottom Navigation)
-   ============================================================ */
-.tab-active {
-  color: var(--md-sys-color-on-primary);
-  background: var(--md-sys-color-primary);
-  font-weight: 600;
-}
-
-.tab-inactive {
-  color: var(--md-sys-color-on-surface-variant);
-  font-weight: 500;
-  transition: color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-              background var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
-}
-
-.tab-inactive:hover {
-  color: var(--md-sys-color-on-surface);
-  background: var(--md-sys-color-surface-container-high);
 }
 
 /* ============================================================
@@ -791,4 +787,92 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .md-linear-progress-error .md-linear-progress-fill {
   background: var(--md-sys-color-error);
+}
+
+/* ============================================================
+   AMOUNT STYLING (premium financial typography)
+   ============================================================ */
+.amount-large {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--accent-blue);
+}
+
+.amount-neutral {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.amount-muted {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ============================================================
+   MICRO-INTERACTIONS
+   ============================================================ */
+
+/* Card press feedback */
+.card-press {
+  transition: transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+}
+
+.card-press:active {
+  transform: scale(0.985);
+}
+
+/* Tab bar pill background */
+.tab-active {
+  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
+  font-weight: 600;
+  border-radius: var(--md-sys-shape-full);
+}
+
+.tab-inactive {
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 500;
+  border-radius: var(--md-sys-shape-full);
+  transition: color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+              background var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+.tab-inactive:hover {
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+/* Dark mode crossfade */
+.dark-transition,
+.dark-transition * {
+  transition: background-color 300ms var(--md-sys-motion-easing-standard),
+              color 300ms var(--md-sys-motion-easing-standard),
+              border-color 300ms var(--md-sys-motion-easing-standard),
+              box-shadow 300ms var(--md-sys-motion-easing-standard) !important;
+}
+
+/* FAB scroll shrink */
+.fab-scroll-hidden {
+  transform: scale(0.8);
+  opacity: 0.6;
+  pointer-events: auto;
+}
+
+.fab-scroll-hidden:active {
+  transform: scale(0.75);
+}
+
+/* Category pill */
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--md-sys-shape-extra-small);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 1.3;
 }

@@ -176,7 +176,7 @@ export default function ExpenseLedger({ expenses, members, baseSymbol, allCatego
               const dayTotal = exps.reduce((s, e) => s + e.totalAmount * e.exchangeRate, 0);
               return (
                 <Fragment key={date}>
-                  <div className="px-4 py-2 text-[11px] font-semibold uppercase tracking-wider sticky top-0 z-[5] flex items-center justify-between" style={{ background: "var(--md-sys-color-surface-container)", color: "var(--md-sys-color-on-surface-variant)", borderBottom: "1px solid var(--md-sys-color-outline-variant)" }}>
+                  <div className="px-4 py-2 text-[11px] font-semibold uppercase tracking-wider sticky top-0 z-[5] flex items-center justify-between" style={{ background: "var(--md-sys-color-surface-container)", color: "var(--md-sys-color-on-surface-variant)" }}>
                     <span>{date === "unknown" ? "Unknown Date" : formatDateShort(date)}</span>
                     <span className="font-mono font-normal normal-case">
                       {baseSymbol}{dayTotal.toFixed(2)}
@@ -188,18 +188,18 @@ export default function ExpenseLedger({ expenses, members, baseSymbol, allCatego
                       const baseAmt = exp.totalAmount * exp.exchangeRate;
                       const cats = exp.categories || [];
                       return (
-                        <div key={exp.id} className="px-4 py-2.5 transition-row row-enter" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms`, borderBottom: "1px solid var(--md-sys-color-outline-variant)" }}>
+                        <div key={exp.id} className="px-4 py-2.5 transition-row row-enter card-press" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms` }}>
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 mb-0.5">
                                 <span className="text-sm font-semibold truncate" style={{ color: "var(--md-sys-color-on-surface)" }}>{exp.title}</span>
                                 {cats.map((cat) => (
-                                  <span key={cat} className="text-[10px] px-1.5 py-0.5 rounded-md shrink-0" style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface-variant)" }}>
+                                  <span key={cat} className="category-pill shrink-0">
                                     {getCategoryLabel(cat)}
                                   </span>
                                 ))}
                                 {exp.recurring?.enabled && (
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded-md shrink-0" style={{ background: "var(--md-sys-color-primary-container)", color: "var(--md-sys-color-on-primary-container)" }}>
+                                  <span className="category-pill shrink-0" style={{ background: "var(--md-sys-color-primary-container)", color: "var(--md-sys-color-on-primary-container)" }}>
                                     {exp.recurring.frequency}
                                   </span>
                                 )}
@@ -217,7 +217,7 @@ export default function ExpenseLedger({ expenses, members, baseSymbol, allCatego
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               <div className="text-right">
-                                <div className="text-sm font-bold tabular-nums font-mono" style={{ color: "var(--text-primary)" }}>
+                                <div className="text-sm font-bold tabular-nums amount-large">
                                   {baseSymbol}{baseAmt.toFixed(2)}
                                 </div>
                                 {exp.currency !== baseSymbol && (

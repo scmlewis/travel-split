@@ -65,7 +65,7 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
               </div>
             </div>
             <div className="text-right">
-              <div className="text-lg font-bold font-mono tabular-nums" style={{ color: "var(--md-sys-color-primary)" }}>
+              <div className="text-lg font-bold amount-large">
                 {baseSymbol}{(stats.largestExpense.totalAmount * stats.largestExpense.exchangeRate).toFixed(2)}
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
                       <span style={{ color: "var(--md-sys-color-on-surface)" }}>{member?.name ?? "?"}</span>
                       <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{ms.expenseCount} expenses</span>
                     </div>
-                    <span className="font-mono tabular-nums font-semibold" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                    <span className="font-mono tabular-nums font-semibold amount-neutral">
                       {baseSymbol}{ms.totalPaid.toFixed(2)}
                     </span>
                   </div>
@@ -175,7 +175,7 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
                   <span style={{ color: "var(--md-sys-color-on-surface)" }}>{getCategoryLabel(cat.category)}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{cat.count}x</span>
-                    <span className="font-mono tabular-nums font-semibold" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                    <span className="font-mono tabular-nums font-semibold amount-neutral">
                       {baseSymbol}{cat.total.toFixed(2)}
                     </span>
                     <span className="text-xs w-10 text-right" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
@@ -207,7 +207,7 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
                   <span className="text-xs ml-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{cb.count}x</span>
                 </div>
                 <div className="text-right">
-                  <span className="font-mono tabular-nums" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                  <span className="font-mono tabular-nums amount-neutral">
                     {baseSymbol}{cb.totalConverted.toFixed(2)}
                   </span>
                   {cb.currency !== "HKD" && (
@@ -229,7 +229,7 @@ function StatCard({ label, value, accent }: { label: string; value: string; acce
   return (
     <div className="card-elevated p-3">
       <div className="text-[11px] font-medium uppercase tracking-wider mb-1 truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{label}</div>
-      <div className="text-lg font-bold tabular-nums font-mono tracking-tight" style={{ color: accent ? "var(--md-sys-color-primary)" : "var(--md-sys-color-on-surface)" }}>
+      <div className={`text-lg font-bold tabular-nums tracking-tight ${accent ? "amount-large" : "amount-neutral"}`}>
         {value}
       </div>
     </div>

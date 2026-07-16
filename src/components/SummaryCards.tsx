@@ -16,19 +16,16 @@ export default function SummaryCards({ expenses, memberCount, baseSymbol, budget
 
   return (
     <section>
-      <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-        Summary
-      </h2>
       <div className="grid grid-cols-2 gap-3">
         <div className="card-elevated p-4">
           <div className="text-[11px] font-medium uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Total Spent</div>
-          <div className="text-[28px] leading-tight font-semibold tabular-nums font-mono tracking-tight" style={{ color: "var(--md-sys-color-primary)" }}>
+          <div className="amount-large text-[28px] leading-tight">
             {baseSymbol}{totalSpent.toFixed(2)}
           </div>
         </div>
         <div className="card-elevated p-4">
           <div className="text-[11px] font-medium uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Per Person</div>
-          <div className="text-[28px] leading-tight font-semibold tabular-nums font-mono tracking-tight" style={{ color: "var(--md-sys-color-on-surface)" }}>
+          <div className="amount-neutral text-[28px] leading-tight">
             {baseSymbol}{perPerson.toFixed(2)}
           </div>
           <div className="text-[11px] mt-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>

@@ -32,8 +32,7 @@ export default function MemberBalances({ balances, members, baseSymbol, settleme
   if (balances.length === 0) {
     return (
       <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-          <span className="w-1.5 h-5 rounded-full" style={{ background: "var(--md-sys-color-primary)" }} />
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
           Member Balances
         </h2>
         <div className="card-elevated text-center py-10 px-4 animate-fadeIn">
@@ -49,8 +48,7 @@ export default function MemberBalances({ balances, members, baseSymbol, settleme
 
   return (
     <section>
-      <h2 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-        <span className="w-1.5 h-5 rounded-full" style={{ background: "var(--md-sys-color-primary)" }} />
+      <h2 className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
         Member Balances
       </h2>
       <div className="space-y-3">

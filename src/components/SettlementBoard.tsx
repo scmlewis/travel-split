@@ -84,7 +84,7 @@ export default function SettlementBoard({
                   <div className="text-[11px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
                     {unpaid.length} payment{unpaid.length !== 1 ? "s" : ""} to settle
                   </div>
-                  <div className="text-2xl font-bold tabular-nums font-mono tracking-tight" style={{ color: "var(--md-sys-color-primary)" }}>
+                  <div className="text-2xl font-bold tabular-nums font-mono tracking-tight amount-large">
                     {baseSymbol}{unpaidTotal.toFixed(2)}
                   </div>
                 </div>
@@ -155,8 +155,8 @@ export default function SettlementBoard({
                   return (
                     <div
                       key={`unpaid-${idx}`}
-                      className="px-4 py-3 transition-row row-enter"
-                      style={{ animationDelay: `${Math.min(idx, 10) * 30}ms`, borderBottom: idx < unpaid.length - 1 ? "1px solid var(--md-sys-color-outline-variant)" : undefined }}
+                      className="px-4 py-3 transition-row row-enter card-press"
+                      style={{ animationDelay: `${Math.min(idx, 10) * 30}ms` }}
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2 min-w-0">

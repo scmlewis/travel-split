@@ -43,7 +43,7 @@ describe("App integration", () => {
 
     // Should navigate to the trip view
     expect(screen.getByText("Tokyo Trip")).toBeInTheDocument();
-    expect(screen.getByText("Summary")).toBeInTheDocument();
+    expect(screen.getByText("Total Spent")).toBeInTheDocument();
   });
 
   it("creates a trip and shows it in the list", async () => {

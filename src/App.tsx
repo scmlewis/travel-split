@@ -449,8 +449,7 @@ export default function App() {
           className="sticky top-0 z-30 transition-shadow duration-200 shrink-0"
           style={{
             background: "var(--md-sys-color-surface)",
-            borderBottom: "1px solid var(--md-sys-color-outline-variant)",
-            boxShadow: headerScrolled ? "var(--md-sys-elevation-1)" : "none",
+            boxShadow: headerScrolled ? "var(--md-sys-elevation-2)" : "none",
           }}
         >
         {/* Top row: back, name, +Expense, menu */}
@@ -756,7 +755,7 @@ export default function App() {
         </main>
 
       <div className="fixed left-1/2 -translate-x-1/2 z-40" style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}>
-        <div className="flex gap-0.5 rounded-xl p-1" style={{ background: "var(--md-sys-color-surface-container)", border: "1px solid var(--md-sys-color-outline-variant)" }}>
+        <div className="flex gap-1 rounded-full p-1" style={{ background: "var(--md-sys-color-surface-container)", boxShadow: "var(--md-sys-elevation-2)" }}>
           <button
             onClick={() => setActiveTab("overview")}
             className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-all min-h-[44px] ${activeTab === "overview" ? "tab-active" : "tab-inactive"}`}
