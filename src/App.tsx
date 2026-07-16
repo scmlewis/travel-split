@@ -475,12 +475,12 @@ export default function App() {
           ) : (
             <button
               onClick={() => { setTripNameInput(currentTrip.name); setEditingTripName(true); }}
-              className="text-lg sm:text-xl font-bold truncate flex items-center gap-1.5 hover:opacity-70 transition-opacity min-h-[44px]"
+              className="text-lg sm:text-xl font-bold truncate flex items-center gap-1.5 hover:opacity-70 transition-opacity min-h-[44px] min-w-0 flex-1"
               style={{ color: "var(--md-sys-color-on-surface)" }}
               title="Click to rename trip"
             >
               <SuitcaseIcon className="w-5 h-5 shrink-0" />
-              {currentTrip.name}
+              <span className="truncate">{currentTrip.name}</span>
               <PencilIcon className="w-3.5 h-3.5 shrink-0 opacity-50" />
             </button>
           )}
