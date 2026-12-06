@@ -20,9 +20,7 @@ export default function TemplateManager({ templates, onUpdate, onApply, baseCurr
   const handleSave = () => {
     const trimmedName = name.trim();
     const trimmedTitle = title.trim();
-    if (!trimmedName) return;
-    if (!trimmedTitle) return;
-    if (memberCount === 0) return;
+    if (!trimmedName || !trimmedTitle) return;
 
     const template: ExpenseTemplate = {
       id: generateId(),
@@ -47,59 +45,65 @@ export default function TemplateManager({ templates, onUpdate, onApply, baseCurr
     <div>
       {templates.length === 0 && !showForm ? (
         <div className="flex items-center justify-between">
-          <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>No templates saved</span>
+          <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            No templates saved
+          </span>
           <button
+            type="button"
             onClick={() => setShowForm(true)}
-            className="text-xs px-2.5 py-1.5 rounded-lg transition-all min-h-[28px] flex items-center gap-1"
-            style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--accent)" }}
-            aria-label="Save new template"
+            className="text-xs px-3 py-1.5 rounded-lg transition-all min-h-[34px] flex items-center gap-1 font-medium"
+            style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-primary)" }}
+            aria-label="Create new template"
           >
-            <PlusIcon className="w-3 h-3" /> Save Current
+            <PlusIcon className="w-3.5 h-3.5" /> New Template
           </button>
         </div>
       ) : (
         <div className="flex items-center justify-end mb-2">
           <button
+            type="button"
             onClick={() => setShowForm(!showForm)}
-            className="text-xs px-2.5 py-1.5 rounded-lg transition-all min-h-[28px] flex items-center gap-1"
-            style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--accent)" }}
-            aria-label={showForm ? "Close template form" : "Save new template"}
+            className="text-xs px-3 py-1.5 rounded-lg transition-all min-h-[34px] flex items-center gap-1 font-medium"
+            style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-primary)" }}
+            aria-label={showForm ? "Close template form" : "Create new template"}
           >
-            {showForm ? <XIcon className="w-3 h-3" /> : <PlusIcon className="w-3 h-3" />}
-            {showForm ? "Cancel" : "Save Current"}
+            {showForm ? <XIcon className="w-3.5 h-3.5" /> : <PlusIcon className="w-3.5 h-3.5" />}
+            {showForm ? "Cancel" : "New Template"}
           </button>
         </div>
       )}
 
       {showForm && (
-        <div className="space-y-2 mb-2 p-3 rounded-lg" style={{ background: "var(--surface-elevated)" }}>
+        <div className="space-y-2 mb-3 p-3 rounded-xl" style={{ background: "var(--md-sys-color-surface-container)" }}>
           <input
-            className="w-full rounded-lg px-3 py-2 text-sm min-h-[36px]"
+            className="w-full rounded-lg px-3 py-2 text-sm min-h-[40px]"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Template name (e.g. 'Weekly Dinner')"
+            placeholder="Template name (e.g. 'Daily Coffee')"
             aria-label="Template name"
           />
           <input
-            className="w-full rounded-lg px-3 py-2 text-sm min-h-[36px]"
+            className="w-full rounded-lg px-3 py-2 text-sm min-h-[40px]"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Expense title"
+            placeholder="Default expense title"
             aria-label="Default expense title"
           />
           <input
-            className="w-full rounded-lg px-3 py-2 text-sm min-h-[36px] font-mono"
+            className="w-full rounded-lg px-3 py-2 text-sm min-h-[40px] font-mono"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            placeholder="Default amount"
+            placeholder={`Default amount (${baseCurrency})`}
             aria-label="Default amount"
           />
           <button
+            type="button"
             onClick={handleSave}
-            className="w-full gradient-accent text-sm py-2 rounded-lg font-semibold btn-press min-h-[36px]"
+            className="w-full gradient-accent text-sm py-2.5 rounded-lg font-semibold btn-press min-h-[40px] disabled:opacity-40"
             disabled={!name.trim() || !title.trim()}
           >
             Save Template
@@ -110,21 +114,31 @@ export default function TemplateManager({ templates, onUpdate, onApply, baseCurr
       {templates.length > 0 && (
         <div className="space-y-1.5">
           {templates.map((t) => (
-            <div key={t.id} className="flex items-center gap-2 py-1.5 px-2 rounded-lg transition-opacity hover:opacity-80" style={{ background: "var(--surface-elevated)" }}>
+            <div
+              key={t.id}
+              className="flex items-center gap-2 py-2 px-3 rounded-xl transition-opacity"
+              style={{ background: "var(--md-sys-color-surface-container)" }}
+            >
               <button
+                type="button"
                 onClick={() => onApply(t)}
-                className="flex-1 text-left min-w-0"
-                aria-label={`Apply template ${t.name}`}
+                disabled={memberCount === 0}
+                className="flex-1 text-left min-w-0 disabled:opacity-50 min-h-[36px]"
+                aria-label={`Use template ${t.name}`}
               >
-                <div className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}>{t.name}</div>
-                <div className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>
-                  {t.title} · {CURRENCY_MAP[t.currency]?.symbol ?? ""}{t.totalAmount > 0 ? t.totalAmount.toFixed(2) : "—"}
+                <div className="text-sm font-medium truncate" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                  {t.name}
+                </div>
+                <div className="text-[11px] truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                  {t.title} · {CURRENCY_MAP[t.currency]?.symbol ?? ""}
+                  {t.totalAmount > 0 ? t.totalAmount.toFixed(2) : "—"} · Tap to pre-fill
                 </div>
               </button>
               <button
+                type="button"
                 onClick={() => handleDelete(t.id)}
-                className="p-1.5 rounded-lg transition-opacity btn-press shrink-0"
-                style={{ color: "var(--text-muted)" }}
+                className="w-9 h-9 rounded-lg flex items-center justify-center hover:text-red-500 transition-colors btn-press shrink-0"
+                style={{ color: "var(--md-sys-color-on-surface-variant)" }}
                 aria-label={`Delete template ${t.name}`}
               >
                 <TrashIcon className="w-3.5 h-3.5" />

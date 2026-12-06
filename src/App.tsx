@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
-import type { AppState, Group, Member, Expense, CurrencyCode, OmitExpenseId, ExpenseTemplate, SettlementPayment, SplitType } from "./types";
+import type { AppState, Group, Member, Expense, CurrencyCode, OmitExpenseId, ExpenseTemplate, Repayment } from "./types";
 import { CURRENCY_MAP, generateId, DEFAULT_CATEGORY_LIST, todayString } from "./types";
 import { useUndoableState } from "./hooks/useUndoableState";
 import { useExchangeRates } from "./hooks/useExchangeRates";
@@ -7,14 +7,13 @@ import { useTheme } from "./hooks/useTheme";
 import { useToast } from "./hooks/useToast";
 import { calculateBalances, simplifyDebts } from "./debtSolver";
 import { exportCSV, exportPDF } from "./exportUtils";
+import { buildShareUrl, decodeTripFromHash } from "./shareUtils";
 import TripList from "./components/TripList";
 import ThemeToggle from "./components/ThemeToggle";
-import { ArrowLeftIcon, XIcon, MoreIcon, RefreshIcon, UploadIcon, DownloadIcon, TrashIcon, SuitcaseIcon, PlusIcon, LayoutDashboardIcon, ListIcon, FileIcon, PencilIcon, UndoIcon, RedoIcon, BarChartIcon, UsersIcon, BookmarkIcon, TargetIcon, SettingsIcon } from "./components/Icons";
+import { ArrowLeftIcon, XIcon, MoreIcon, RefreshIcon, UploadIcon, DownloadIcon, TrashIcon, SuitcaseIcon, PlusIcon, LayoutDashboardIcon, ListIcon, FileIcon, PencilIcon, UndoIcon, RedoIcon, BarChartIcon, UsersIcon, BookmarkIcon, TargetIcon, SettingsIcon, LinkIcon } from "./components/Icons";
 import SummaryCards from "./components/SummaryCards";
 import MemberPanel from "./components/MemberPanel";
 import ExpenseForm from "./components/ExpenseForm";
-
-const isPaidEntry = (val: boolean | SettlementPayment): val is SettlementPayment => typeof val === "object" && val !== null;
 import ExpenseLedger from "./components/ExpenseLedger";
 import EditExpenseModal from "./components/EditExpenseModal";
 import SettlementBoard from "./components/SettlementBoard";
@@ -22,14 +21,18 @@ import CategoryManager from "./components/CategoryManager";
 import ExpenseStats from "./components/ExpenseStats";
 import TemplateManager from "./components/TemplateManager";
 
-function createEmptyGroup(name: string, baseCurrency: CurrencyCode): Group {
+function createEmptyGroup(name: string, baseCurrency: CurrencyCode, initialMembers?: string[]): Group {
+  const uniqueNames = Array.from(
+    new Map((initialMembers ?? []).map((n) => [n.toLowerCase(), n])).values(),
+  );
   return {
     id: generateId(),
     name,
-    members: [],
+    members: uniqueNames.map((n) => ({ id: generateId(), name: n })),
     expenses: [],
     baseCurrency,
     paidSettlements: {},
+    repayments: [],
   };
 }
 
@@ -46,6 +49,9 @@ function computeNextRecurringDate(currentDate: string, frequency: "weekly" | "mo
 export default function App() {
   const { state: appState, setState: setAppState, undo, redo, canUndo, canRedo, clearHistory } = useUndoableState<AppState>("travel-split-app", INITIAL_STATE);
   const [showForm, setShowForm] = useState(false);
+  const [pendingTemplate, setPendingTemplate] = useState<ExpenseTemplate | null>(null);
+  const [sharedTrip, setSharedTrip] = useState<Group | null>(null);
+  const [lastPayerId, setLastPayerId] = useState("");
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [showMenu, setShowMenu] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "expenses" | "stats" | "manage">("overview");
@@ -104,10 +110,28 @@ export default function App() {
     }));
   }, [setAppState]);
 
+  useEffect(() => {
+    const loadFromHash = async () => {
+      if (window.location.hash.startsWith("#share=")) {
+        const decoded = await decodeTripFromHash(window.location.hash);
+        if (decoded) {
+          setSharedTrip(decoded);
+          setActiveTab("overview");
+        }
+      } else {
+        setSharedTrip(null);
+      }
+    };
+    loadFromHash();
+    window.addEventListener("hashchange", loadFromHash);
+    return () => window.removeEventListener("hashchange", loadFromHash);
+  }, []);
+
   const currentTrip = useMemo(
-    () => appState.trips.find((t) => t.id === appState.currentTripId) ?? null,
-    [appState.trips, appState.currentTripId],
+    () => sharedTrip ?? appState.trips.find((t) => t.id === appState.currentTripId) ?? null,
+    [sharedTrip, appState.trips, appState.currentTripId],
   );
+  const isReadOnly = sharedTrip !== null;
 
   const baseCurrency = currentTrip?.baseCurrency ?? "HKD";
   const sym = CURRENCY_MAP[baseCurrency]?.symbol ?? baseCurrency;
@@ -117,15 +141,17 @@ export default function App() {
   );
   const { rates: exchangeRates, refresh: refreshRates, isStale, timeSinceUpdate } = useExchangeRates(baseCurrency);
 
+  const repayments = useMemo(() => currentTrip?.repayments ?? [], [currentTrip?.repayments]);
+
   const balances = useMemo(
-    () => (currentTrip ? calculateBalances(currentTrip.expenses, currentTrip.members) : []),
+    () => (currentTrip ? calculateBalances(currentTrip.expenses, currentTrip.members, repayments) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [currentTrip?.expenses, currentTrip?.members],
+    [currentTrip?.expenses, currentTrip?.members, repayments],
   );
   const settlements = useMemo(
-    () => (currentTrip ? simplifyDebts(currentTrip.expenses, currentTrip.members, balances) : []),
+    () => (currentTrip ? simplifyDebts(currentTrip.expenses, currentTrip.members, balances, repayments) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [currentTrip?.expenses, currentTrip?.members, balances],
+    [currentTrip?.expenses, currentTrip?.members, balances, repayments],
   );
 
   // Auto-recurring: generate next expense when due
@@ -172,12 +198,14 @@ export default function App() {
     }));
   }, [setAppState]);
 
-  const handleCreateTrip = useCallback((name: string, baseCurrency: CurrencyCode) => {
-    const trip = createEmptyGroup(name, baseCurrency);
+  const handleCreateTrip = useCallback((name: string, baseCurrency: CurrencyCode, initialMembers?: string[]) => {
+    const trip = createEmptyGroup(name, baseCurrency, initialMembers);
     setAppState((prev) => ({
+      ...prev,
       trips: [...prev.trips, trip],
       currentTripId: trip.id,
     }));
+    setLastPayerId("");
   }, [setAppState]);
 
   const handleSelectTrip = useCallback((id: string) => {
@@ -251,6 +279,7 @@ export default function App() {
   }, [setAppState]);
 
   const handleAddExpense = useCallback((data: OmitExpenseId) => {
+    if (data.payerId) setLastPayerId(data.payerId);
     setAppState((prev) => {
       const expense: Expense = { ...data, id: generateId() };
       return {
@@ -275,26 +304,33 @@ export default function App() {
     setEditingExpense(null);
   }, [setAppState]);
 
-  const handleTogglePaid = useCallback((from: string, to: string, note?: string) => {
+  const handleRecordRepayment = useCallback((from: string, to: string, amount: number, note?: string) => {
+    const repayment: Repayment = {
+      id: generateId(),
+      from,
+      to,
+      amount,
+      date: todayString(),
+      note,
+    };
     setAppState((prev) => ({
       ...prev,
-      trips: prev.trips.map((t) => {
-        if (t.id !== prev.currentTripId) return t;
-        const key = `${from}|${to}`;
-        const next = { ...t.paidSettlements } as Record<string, boolean | SettlementPayment>;
-        if (next[key]) {
-          delete next[key];
-        } else {
-          const existingEntry = next[key];
-          const history = isPaidEntry(existingEntry) ? existingEntry.history : [];
-          next[key] = {
-            paid: true,
-            paidDate: note || new Date().toISOString().split("T")[0],
-            history: [...history, { date: note || new Date().toISOString().split("T")[0], amount: 0 }],
-          };
-        }
-        return { ...t, paidSettlements: next };
-      }),
+      trips: prev.trips.map((t) =>
+        t.id === prev.currentTripId
+          ? { ...t, repayments: [...(t.repayments ?? []), repayment] }
+          : t,
+      ),
+    }));
+  }, [setAppState]);
+
+  const handleDeleteRepayment = useCallback((id: string) => {
+    setAppState((prev) => ({
+      ...prev,
+      trips: prev.trips.map((t) =>
+        t.id === prev.currentTripId
+          ? { ...t, repayments: (t.repayments ?? []).filter((r) => r.id !== id) }
+          : t,
+      ),
     }));
   }, [setAppState]);
 
@@ -303,25 +339,39 @@ export default function App() {
   }, [updateTrip]);
 
   const handleApplyTemplate = useCallback((template: ExpenseTemplate) => {
-    const expense: OmitExpenseId = {
-      title: template.title,
-      totalAmount: template.totalAmount,
-      currency: template.currency,
-      exchangeRate: 1,
-      payerId: currentTrip?.members[0]?.id ?? "",
-      shares: (currentTrip?.members ?? []).map((m) => ({
-        memberId: m.id,
-        amount: template.totalAmount / (currentTrip?.members.length || 1),
-        splitType: template.splitType as SplitType,
-      })),
-      createdAt: Date.now(),
-      date: todayString(),
-      categories: template.categories,
-      notes: template.notes,
-    };
-    handleAddExpense(expense);
-    addToast(`Applied template "${template.name}"`);
-  }, [currentTrip, handleAddExpense, addToast]);
+    setPendingTemplate(template);
+    setShowForm(true);
+  }, []);
+
+  const handleCopyShareLink = useCallback(async () => {
+    if (!currentTrip) return;
+    try {
+      const url = await buildShareUrl(currentTrip);
+      await navigator.clipboard.writeText(url);
+      addToast("Shareable read-only link copied");
+    } catch {
+      addToast("Could not copy share link", "error");
+    }
+    setShowMenu(false);
+  }, [currentTrip, addToast]);
+
+  const handleImportSharedTrip = useCallback(() => {
+    if (!sharedTrip) return;
+    const imported: Group = { ...sharedTrip, id: generateId() };
+    setAppState((prev) => ({
+      ...prev,
+      trips: [...prev.trips, imported],
+      currentTripId: imported.id,
+    }));
+    setSharedTrip(null);
+    window.history.replaceState(null, "", window.location.pathname);
+    addToast(`Imported "${imported.name}" to your trips`);
+  }, [sharedTrip, setAppState, addToast]);
+
+  const handleExitSharedTrip = useCallback(() => {
+    setSharedTrip(null);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   const handleReset = useCallback(() => {
     setAppState((prev) => {
@@ -428,6 +478,7 @@ export default function App() {
           onSelect={handleSelectTrip}
           onCreate={handleCreateTrip}
           onDelete={handleDeleteTrip}
+          onImportClick={() => fileInputRef.current?.click()}
           theme={theme}
           onThemeChange={setTheme}
         />
@@ -488,7 +539,7 @@ export default function App() {
             <button
               onClick={undo}
               disabled={!canUndo}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-opacity disabled:opacity-30"
+              className="hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg transition-opacity disabled:opacity-30"
               style={{ color: "var(--md-sys-color-on-surface-variant)" }}
               title="Undo (Ctrl+Z)"
               aria-label="Undo"
@@ -498,20 +549,26 @@ export default function App() {
             <button
               onClick={redo}
               disabled={!canRedo}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-opacity disabled:opacity-30"
+              className="hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg transition-opacity disabled:opacity-30"
               style={{ color: "var(--md-sys-color-on-surface-variant)" }}
               title="Redo (Ctrl+Shift+Z)"
               aria-label="Redo"
             >
               <RedoIcon className="w-4.5 h-4.5" />
             </button>
-            <button
-              onClick={() => setShowForm(!showForm)}
-              className="gradient-accent text-sm px-3 sm:px-4 py-2 rounded-lg font-semibold btn-press min-h-[44px]"
-              aria-label={showForm ? "Close expense form" : "Add expense"}
-            >
-              {showForm ? <XIcon className="w-5 h-5" /> : <PlusIcon className="w-5 h-5" />}
-            </button>
+            {!isReadOnly && (
+              <button
+                onClick={() => {
+                  setPendingTemplate(null);
+                  setShowForm(!showForm);
+                }}
+                className="gradient-accent text-sm px-3 sm:px-4 py-2 rounded-lg font-semibold btn-press min-h-[44px] flex items-center gap-1.5"
+                aria-label={showForm ? "Close expense form" : "Add expense"}
+              >
+                {showForm ? <XIcon className="w-5 h-5" /> : <PlusIcon className="w-5 h-5" />}
+                <span className="hidden sm:inline text-xs">Expense</span>
+              </button>
+            )}
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setShowMenu(!showMenu)}
@@ -528,6 +585,24 @@ export default function App() {
                     <ThemeToggle theme={theme} onChange={setTheme} />
                   </div>
                   <div className="my-1" style={{ borderTop: "1px solid var(--md-sys-color-outline-variant)" }} />
+                  <div className="flex sm:hidden px-3 py-1 gap-1.5">
+                    <button
+                      onClick={() => { undo(); setShowMenu(false); }}
+                      disabled={!canUndo}
+                      className="flex-1 py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 min-h-[40px] disabled:opacity-30"
+                      style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface)" }}
+                    >
+                      <UndoIcon className="w-3.5 h-3.5" /> Undo
+                    </button>
+                    <button
+                      onClick={() => { redo(); setShowMenu(false); }}
+                      disabled={!canRedo}
+                      className="flex-1 py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 min-h-[40px] disabled:opacity-30"
+                      style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface)" }}
+                    >
+                      <RedoIcon className="w-3.5 h-3.5" /> Redo
+                    </button>
+                  </div>
                   <button
                     onClick={() => { refreshRates(); addToast("Refreshing exchange rates...", "info"); setShowMenu(false); }}
                     className="w-full text-left px-4 py-3 text-sm hover:opacity-80 transition-opacity font-medium min-h-[44px] flex items-center gap-2"
@@ -540,6 +615,14 @@ export default function App() {
                         Stale{timeSinceUpdate ? ` ${timeSinceUpdate}` : ""}
                       </span>
                     )}
+                  </button>
+                  <button
+                    onClick={handleCopyShareLink}
+                    className="w-full text-left px-4 py-3 text-sm hover:opacity-80 transition-opacity font-medium min-h-[44px] flex items-center gap-2"
+                    style={{ color: "var(--md-sys-color-on-surface)" }}
+                  >
+                    <LinkIcon className="w-4 h-4" />
+                    Copy Share Link
                   </button>
                   <button
                     onClick={() => { handleExport(); setShowMenu(false); }}
@@ -589,17 +672,32 @@ export default function App() {
       </header>
 
       <main className="relative">
-        <div className="p-5 pb-24 space-y-5 relative z-20" role="tabpanel">
-            {showForm && (
-              <div className="card-elevated p-4 animate-fadeIn">
-                <ExpenseForm
-                  members={currentTrip.members}
-                  baseSymbol={sym}
-                  exchangeRates={exchangeRates}
-                  allCategories={allCategories}
-                  onAdd={handleAddExpense}
-                  recentExpenses={currentTrip.expenses}
-                />
+        <div className="p-4 sm:p-5 pb-28 space-y-5 relative z-20" role="tabpanel">
+            {isReadOnly && (
+              <div
+                className="card-elevated p-3.5 flex flex-wrap items-center justify-between gap-2 animate-fadeIn"
+                style={{ background: "var(--md-sys-color-primary-container)", color: "var(--md-sys-color-on-primary-container)" }}
+              >
+                <div className="text-xs font-medium">
+                  Viewing read-only shared snapshot
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleImportSharedTrip}
+                    className="text-xs px-3 py-1.5 rounded-lg font-semibold gradient-accent min-h-[34px]"
+                  >
+                    Import Copy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExitSharedTrip}
+                    className="text-xs px-3 py-1.5 rounded-lg font-medium min-h-[34px]"
+                    style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface)" }}
+                  >
+                    Exit
+                  </button>
+                </div>
               </div>
             )}
             {activeTab === "overview" ? (
@@ -611,27 +709,52 @@ export default function App() {
                   budget={currentTrip.budget}
                   baseCurrency={baseCurrency}
                 />
+                {currentTrip.members.length === 0 && (
+                  <div className="card-elevated p-4 animate-fadeIn">
+                    <div className="flex items-center gap-2 mb-2">
+                      <UsersIcon className="w-4 h-4" style={{ color: "var(--md-sys-color-primary)" }} />
+                      <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                        Step 1 — Add Trip Members
+                      </h3>
+                    </div>
+                    <p className="text-xs mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                      Add the people splitting expenses on this trip, then tap + to log your first expense.
+                    </p>
+                    <MemberPanel
+                      members={currentTrip.members}
+                      onAdd={handleAddMember}
+                      onRemove={handleRemoveMember}
+                      onUpdateMember={handleUpdateMember}
+                    />
+                  </div>
+                )}
                 <SettlementBoard
+                  tripName={currentTrip.name}
                   members={currentTrip.members}
+                  balances={balances}
                   settlements={settlements}
+                  repayments={repayments}
                   baseSymbol={sym}
-                  paidSettlements={currentTrip.paidSettlements as Record<string, boolean | SettlementPayment>}
-                  onTogglePaid={handleTogglePaid}
+                  onRecordRepayment={handleRecordRepayment}
+                  onDeleteRepayment={handleDeleteRepayment}
                 />
               </>
             ) : activeTab === "expenses" ? (
               <ExpenseLedger
                 expenses={currentTrip.expenses}
                 members={currentTrip.members}
+                baseCurrency={baseCurrency}
                 baseSymbol={sym}
                 allCategories={allCategories}
                 onDelete={handleDeleteExpense}
                 onEdit={setEditingExpense}
+                onUndo={undo}
               />
             ) : activeTab === "stats" ? (
               <ExpenseStats
                 expenses={currentTrip.expenses}
                 members={currentTrip.members}
+                baseCurrency={baseCurrency}
                 baseSymbol={sym}
               />
             ) : (
@@ -754,50 +877,106 @@ export default function App() {
           </div>
         </main>
 
-      <div className="fixed left-1/2 -translate-x-1/2 z-40" style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}>
-        <div className="flex gap-1 rounded-full p-1" style={{ background: "var(--md-sys-color-surface-container)", boxShadow: "var(--md-sys-elevation-2)" }}>
+      <nav
+        className="fixed left-1/2 -translate-x-1/2 z-40"
+        style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+        aria-label="Primary navigation"
+      >
+        <div
+          className="flex gap-1 rounded-full p-1"
+          style={{ background: "var(--md-sys-color-surface-container)", boxShadow: "var(--md-sys-elevation-2)" }}
+          role="tablist"
+        >
           <button
             onClick={() => setActiveTab("overview")}
-            className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-all min-h-[44px] ${activeTab === "overview" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "overview" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "overview"}
             aria-label="Overview tab"
           >
             <LayoutDashboardIcon className="w-4 h-4" />
-            <span className="hidden sm:inline">Overview</span>
+            <span className="text-[10px] sm:text-sm leading-none">Overview</span>
           </button>
           <button
             onClick={() => setActiveTab("expenses")}
-            className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-all min-h-[44px] ${activeTab === "expenses" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "expenses" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "expenses"}
             aria-label="Expenses tab"
           >
             <ListIcon className="w-4 h-4" />
-            <span className="hidden sm:inline">Expenses</span>
+            <span className="text-[10px] sm:text-sm leading-none">Expenses</span>
           </button>
           <button
             onClick={() => setActiveTab("stats")}
-            className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-all min-h-[44px] ${activeTab === "stats" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "stats" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "stats"}
             aria-label="Stats tab"
           >
             <BarChartIcon className="w-4 h-4" />
-            <span className="hidden sm:inline">Stats</span>
+            <span className="text-[10px] sm:text-sm leading-none">Stats</span>
           </button>
           <button
             onClick={() => setActiveTab("manage")}
-            className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-all min-h-[44px] ${activeTab === "manage" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "manage" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "manage"}
             aria-label="Manage tab"
           >
             <SettingsIcon className="w-4 h-4" />
-            <span className="hidden sm:inline">Manage</span>
+            <span className="text-[10px] sm:text-sm leading-none">Manage</span>
           </button>
         </div>
-      </div>
+      </nav>
+
+      {showForm && (
+        <div
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add expense"
+        >
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setShowForm(false)} />
+          <div className="relative w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto animate-scaleIn card-elevated">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                Add Expense
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="w-10 h-10 rounded-lg flex items-center justify-center min-w-[44px] min-h-[44px]"
+                style={{ background: "var(--md-sys-color-surface-container)", color: "var(--md-sys-color-on-surface-variant)" }}
+                aria-label="Close add expense modal"
+              >
+                <XIcon className="w-5 h-5" />
+              </button>
+            </div>
+            <ExpenseForm
+              key={pendingTemplate?.id ?? "new-expense"}
+              members={currentTrip.members}
+              baseCurrency={baseCurrency}
+              baseSymbol={sym}
+              exchangeRates={exchangeRates}
+              allCategories={allCategories}
+              onAdd={handleAddExpense}
+              recentExpenses={currentTrip.expenses}
+              onClose={() => {
+                setShowForm(false);
+                setPendingTemplate(null);
+              }}
+              onGoToMembers={() => {
+                setShowForm(false);
+                setPendingTemplate(null);
+                setActiveTab("manage");
+              }}
+              defaultPayerId={currentTrip.members.some((m) => m.id === lastPayerId) ? lastPayerId : ""}
+              initialTemplate={pendingTemplate}
+            />
+          </div>
+        </div>
+      )}
 
       <input
         type="file"
@@ -812,7 +991,9 @@ export default function App() {
           key={editingExpense.id}
           expense={editingExpense}
           members={currentTrip.members}
+          baseCurrency={baseCurrency}
           baseSymbol={sym}
+          exchangeRates={exchangeRates}
           allCategories={allCategories}
           onSave={handleEditExpense}
           onClose={handleCloseEditModal}

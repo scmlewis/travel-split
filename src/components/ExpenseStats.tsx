@@ -1,17 +1,22 @@
-import type { Member } from "../types";
+import { useState } from "react";
+import type { Member, CurrencyCode } from "../types";
 import { useExpenseStats } from "../hooks/useExpenseStats";
-import { getCategoryLabel } from "../types";
+import { getCategoryLabel, formatDateShort } from "../types";
 import Avatar from "./Avatar";
 
 interface ExpenseStatsProps {
   expenses: import("../types").Expense[];
   members: Member[];
+  baseCurrency: CurrencyCode;
   baseSymbol: string;
 }
 
-export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseStatsProps) {
+export default function ExpenseStats({ expenses, members, baseCurrency, baseSymbol }: ExpenseStatsProps) {
   const stats = useExpenseStats(expenses, members);
   const memberMap = new Map(members.map((m) => [m.id, m]));
+  const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
+  const [memberMetric, setMemberMetric] = useState<"owed" | "paid">("owed");
+  const [activeDay, setActiveDay] = useState<string | null>(null);
 
   if (stats.expenseCount === 0) {
     return (
@@ -29,14 +34,106 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
 
   const maxDay = Math.max(...stats.spendingByDay.map((d) => d.total), 1);
   const maxWeek = Math.max(...stats.spendingByWeek.map((w) => w.total), 1);
-  const maxMemberPaid = Math.max(...stats.memberSpending.map((m) => m.totalPaid), 1);
+  const maxMemberVal = Math.max(
+    ...stats.memberSpending.map((m) => (memberMetric === "owed" ? m.totalOwed : m.totalPaid)),
+    1,
+  );
   const maxCat = stats.categoryBreakdown.length > 0 ? stats.categoryBreakdown[0].total : 1;
+
+  const selectedMember = selectedMemberId !== "all" ? memberMap.get(selectedMemberId) : null;
+  const selectedMemberStats = selectedMemberId !== "all"
+    ? stats.memberSpending.find((m) => m.memberId === selectedMemberId) ?? null
+    : null;
+
+  const activeDayData = activeDay
+    ? stats.spendingByDay.find((d) => d.date === activeDay) ?? null
+    : stats.spendingByDay[stats.spendingByDay.length - 1] ?? null;
+
+  const inactiveBtn = {
+    background: "var(--md-sys-color-surface-container-high)",
+    color: "var(--md-sys-color-on-surface-variant)",
+  };
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-        Statistics
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+          Statistics
+        </h2>
+      </div>
+
+      {/* Personal "My View" selector */}
+      {members.length > 0 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => setSelectedMemberId("all")}
+            className={`text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all min-h-[34px] ${selectedMemberId === "all" ? "gradient-accent font-semibold" : ""}`}
+            style={selectedMemberId !== "all" ? inactiveBtn : undefined}
+          >
+            Everyone
+          </button>
+          {members.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setSelectedMemberId(m.id)}
+              className={`text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all min-h-[34px] flex items-center gap-1.5 ${selectedMemberId === m.id ? "gradient-accent font-semibold" : ""}`}
+              style={selectedMemberId !== m.id ? inactiveBtn : undefined}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Personal Spend Summary when a member is selected */}
+      {selectedMember && selectedMemberStats && (
+        <div className="card-elevated p-4 animate-fadeIn space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Avatar name={selectedMember.name} size="sm" />
+              <span className="text-sm font-semibold" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                {selectedMember.name}&apos;s Personal Spend
+              </span>
+            </div>
+            <span className="text-xs font-mono" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+              {stats.totalSpent > 0 ? `${((selectedMemberStats.totalOwed / stats.totalSpent) * 100).toFixed(0)}% of trip` : "0%"}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="p-3 rounded-xl" style={{ background: "var(--md-sys-color-surface-container)" }}>
+              <div className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                Actual Cost
+              </div>
+              <div className="text-base font-bold tabular-nums amount-large truncate">
+                {baseSymbol}{selectedMemberStats.totalOwed.toFixed(2)}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl" style={{ background: "var(--md-sys-color-surface-container)" }}>
+              <div className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                Paid Out
+              </div>
+              <div className="text-base font-bold tabular-nums amount-neutral truncate">
+                {baseSymbol}{selectedMemberStats.totalPaid.toFixed(2)}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl" style={{ background: "var(--md-sys-color-surface-container)" }}>
+              <div className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                Net
+              </div>
+              <div
+                className={`text-base font-bold tabular-nums font-mono truncate ${
+                  selectedMemberStats.net >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"
+                }`}
+              >
+                {selectedMemberStats.net >= 0 ? "+" : "-"}
+                {baseSymbol}{Math.abs(selectedMemberStats.net).toFixed(2)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Overview cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -53,18 +150,22 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
         <StatCard label="One-time" value={baseSymbol + stats.oneTimeTotal.toFixed(0)} />
       </div>
 
-      {/* Largest / Smallest expense */}
+      {/* Largest expense */}
       {stats.largestExpense && (
         <div className="card-elevated p-4 animate-fadeIn">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Largest Expense</div>
-              <div className="text-base font-bold" style={{ color: "var(--md-sys-color-on-surface)" }}>{stats.largestExpense.title}</div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                Largest Expense
+              </div>
+              <div className="text-base font-bold truncate" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                {stats.largestExpense.title}
+              </div>
               <div className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
                 {stats.largestExpense.date} · {memberMap.get(stats.largestExpense.payerId)?.name ?? "?"}
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-right shrink-0">
               <div className="text-lg font-bold amount-large">
                 {baseSymbol}{(stats.largestExpense.totalAmount * stats.largestExpense.exchangeRate).toFixed(2)}
               </div>
@@ -73,28 +174,47 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
         </div>
       )}
 
-      {/* Spending by day */}
+      {/* Spending by day (touch-interactive) */}
       {stats.spendingByDay.length > 1 && (
         <div className="card-elevated p-4 animate-fadeIn">
-          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Spending by Day</div>
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+              Spending by Day
+            </div>
+            {activeDayData && (
+              <div className="text-xs font-mono" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                {formatDateShort(activeDayData.date)}: <strong>{baseSymbol}{activeDayData.total.toFixed(2)}</strong>
+              </div>
+            )}
+          </div>
           <div className="relative h-32">
             <div className="absolute inset-0 flex items-end gap-1" style={{ paddingBottom: "18px" }}>
-              {stats.spendingByDay.map((d) => (
-                <div key={d.date} className="flex-1 min-w-0 flex justify-center">
-                  <div
-                    className="w-full rounded-t-md gradient-accent transition-all duration-300"
-                    style={{ height: `${(d.total / maxDay) * 100}%`, minHeight: d.total > 0 ? "4px" : "0px", opacity: 0.8 }}
-                    title={`${d.date}: ${baseSymbol}${d.total.toFixed(2)}`}
-                  />
-                </div>
-              ))}
+              {stats.spendingByDay.map((d) => {
+                const isSelected = activeDayData?.date === d.date;
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    onClick={() => setActiveDay(d.date)}
+                    className="flex-1 min-w-0 h-full flex items-end justify-center cursor-pointer"
+                    aria-label={`${d.date}: ${baseSymbol}${d.total.toFixed(2)}`}
+                  >
+                    <div
+                      className="w-full rounded-t-md gradient-accent transition-all duration-300"
+                      style={{
+                        height: `${(d.total / maxDay) * 100}%`,
+                        minHeight: d.total > 0 ? "6px" : "0px",
+                        opacity: isSelected ? 1 : 0.65,
+                      }}
+                    />
+                  </button>
+                );
+              })}
             </div>
-            <div className="absolute bottom-0 inset-x-0 flex gap-1">
+            <div className="absolute bottom-0 left-0 right-0 flex gap-1">
               {stats.spendingByDay.map((d) => (
-                <div key={d.date} className="flex-1 min-w-0 text-center">
-                  <div className="text-[8px] truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-                    {d.date.slice(5)}
-                  </div>
+                <div key={d.date} className="flex-1 min-w-0 text-center text-[9px] truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                  {d.date.slice(5)}
                 </div>
               ))}
             </div>
@@ -105,57 +225,80 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
       {/* Spending by week */}
       {stats.spendingByWeek.length > 1 && (
         <div className="card-elevated p-4 animate-fadeIn">
-          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Spending by Week</div>
-          <div className="relative h-32">
-            <div className="absolute inset-0 flex items-end gap-2" style={{ paddingBottom: "18px" }}>
-              {stats.spendingByWeek.map((w) => (
-                <div key={w.date} className="flex-1 min-w-0 flex justify-center">
-                  <div
-                    className="w-full rounded-t-md gradient-accent transition-all duration-300"
-                    style={{ height: `${(w.total / maxWeek) * 100}%`, minHeight: w.total > 0 ? "4px" : "0px", opacity: 0.8 }}
-                    title={`Week of ${w.date}: ${baseSymbol}${w.total.toFixed(2)}`}
-                  />
+          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            Spending by Week
+          </div>
+          <div className="space-y-2">
+            {stats.spendingByWeek.map((w) => (
+              <div key={w.date}>
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Week of {w.date.slice(5)}</span>
+                  <span className="font-mono font-semibold" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                    {baseSymbol}{w.total.toFixed(2)}
+                  </span>
                 </div>
-              ))}
-            </div>
-            <div className="absolute bottom-0 inset-x-0 flex gap-2">
-              {stats.spendingByWeek.map((w) => (
-                <div key={w.date} className="flex-1 min-w-0 text-center">
-                  <div className="text-[8px] truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-                    {w.date.slice(5)}
-                  </div>
+                <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-surface-container-highest)" }}>
+                  <div className="h-full rounded-full gradient-accent" style={{ width: `${(w.total / maxWeek) * 100}%` }} />
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Per-member spending */}
+      {/* Member spending (Actual Share vs Paid toggle) */}
       <div className="card-elevated p-4 animate-fadeIn">
-        <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>Spending by Member</div>
+        <div className="flex items-center justify-between mb-3 gap-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            By Member
+          </div>
+          <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: "var(--md-sys-color-surface-container)" }}>
+            <button
+              type="button"
+              onClick={() => setMemberMetric("owed")}
+              className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition-all ${memberMetric === "owed" ? "gradient-accent font-semibold" : ""}`}
+              style={memberMetric !== "owed" ? { color: "var(--md-sys-color-on-surface-variant)" } : undefined}
+            >
+              Actual Cost
+            </button>
+            <button
+              type="button"
+              onClick={() => setMemberMetric("paid")}
+              className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition-all ${memberMetric === "paid" ? "gradient-accent font-semibold" : ""}`}
+              style={memberMetric !== "paid" ? { color: "var(--md-sys-color-on-surface-variant)" } : undefined}
+            >
+              Paid Out
+            </button>
+          </div>
+        </div>
         <div className="space-y-3">
-          {stats.memberSpending
-            .slice()
-            .sort((a, b) => b.totalPaid - a.totalPaid)
+          {[...stats.memberSpending]
+            .sort((a, b) => (memberMetric === "owed" ? b.totalOwed - a.totalOwed : b.totalPaid - a.totalPaid))
             .map((ms, idx) => {
               const member = memberMap.get(ms.memberId);
+              const val = memberMetric === "owed" ? ms.totalOwed : ms.totalPaid;
               return (
                 <div key={ms.memberId} className="transition-row row-enter" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms` }}>
                   <div className="flex items-center justify-between text-sm mb-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <Avatar name={member?.name ?? "?"} size="sm" />
-                      <span style={{ color: "var(--md-sys-color-on-surface)" }}>{member?.name ?? "?"}</span>
-                      <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{ms.expenseCount} expenses</span>
+                      <span className="truncate" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                        {member?.name ?? "?"}
+                      </span>
+                      <span className="text-xs shrink-0" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                        {memberMetric === "owed"
+                          ? `paid ${baseSymbol}${ms.totalPaid.toFixed(0)}`
+                          : `${ms.expenseCount}x`}
+                      </span>
                     </div>
-                    <span className="font-mono tabular-nums font-semibold amount-neutral">
-                      {baseSymbol}{ms.totalPaid.toFixed(2)}
+                    <span className="font-mono tabular-nums font-semibold amount-neutral shrink-0">
+                      {baseSymbol}{val.toFixed(2)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-outline-variant)" }}>
+                  <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-surface-container-highest)" }}>
                     <div
                       className="h-full rounded-full gradient-accent transition-all duration-500"
-                      style={{ width: `${(ms.totalPaid / maxMemberPaid) * 100}%` }}
+                      style={{ width: `${(val / maxMemberVal) * 100}%` }}
                     />
                   </div>
                 </div>
@@ -167,7 +310,9 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
       {/* Category breakdown */}
       {stats.categoryBreakdown.length > 0 && (
         <div className="card-elevated p-4 animate-fadeIn">
-          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>By Category</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            By Category
+          </div>
           <div className="space-y-3">
             {stats.categoryBreakdown.map((cat, idx) => (
               <div key={cat.category} className="transition-row row-enter" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms` }}>
@@ -183,7 +328,7 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
                     </span>
                   </div>
                 </div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-outline-variant)" }}>
+                <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-surface-container-highest)" }}>
                   <div
                     className="h-full rounded-full gradient-accent transition-all duration-500"
                     style={{ width: `${(cat.total / maxCat) * 100}%` }}
@@ -198,10 +343,16 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
       {/* Currency breakdown */}
       {stats.currencyBreakdown.length > 1 && (
         <div className="card-elevated p-4 animate-fadeIn">
-          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>By Currency</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            By Currency
+          </div>
           <div className="space-y-2">
             {stats.currencyBreakdown.map((cb, idx) => (
-              <div key={cb.currency} className="flex items-center justify-between text-sm py-1 transition-row row-enter" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms`, borderBottom: "1px solid var(--md-sys-color-outline-variant)" }}>
+              <div
+                key={cb.currency}
+                className="flex items-center justify-between text-sm py-1 transition-row row-enter"
+                style={{ animationDelay: `${Math.min(idx, 10) * 30}ms`, borderBottom: "1px solid var(--md-sys-color-outline-variant)" }}
+              >
                 <div>
                   <span className="font-medium" style={{ color: "var(--md-sys-color-on-surface)" }}>{cb.currency}</span>
                   <span className="text-xs ml-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{cb.count}x</span>
@@ -210,7 +361,7 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
                   <span className="font-mono tabular-nums amount-neutral">
                     {baseSymbol}{cb.totalConverted.toFixed(2)}
                   </span>
-                  {cb.currency !== "HKD" && (
+                  {cb.currency !== baseCurrency && (
                     <div className="text-[10px]" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
                       ({cb.totalOriginal.toFixed(0)} {cb.currency})
                     </div>
@@ -228,7 +379,9 @@ export default function ExpenseStats({ expenses, members, baseSymbol }: ExpenseS
 function StatCard({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="card-elevated p-3">
-      <div className="text-[11px] font-medium uppercase tracking-wider mb-1 truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{label}</div>
+      <div className="text-[11px] font-medium uppercase tracking-wider mb-1 truncate" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+        {label}
+      </div>
       <div className={`text-lg font-bold tabular-nums tracking-tight ${accent ? "amount-large" : "amount-neutral"}`}>
         {value}
       </div>

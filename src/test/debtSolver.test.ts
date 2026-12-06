@@ -98,6 +98,68 @@ describe("calculateBalances", () => {
     expect(map.get("m1")).toBe(390);
     expect(map.get("m2")).toBe(-390);
   });
+
+  it("handles multi-payer expenses accurately", () => {
+    const expenses = [
+      makeExpense({
+        id: "e1",
+        payerId: "m1",
+        payers: [
+          { memberId: "m1", amount: 200 },
+          { memberId: "m2", amount: 100 },
+        ],
+        totalAmount: 300,
+        shares: [
+          { memberId: "m1", amount: 100 },
+          { memberId: "m2", amount: 100 },
+          { memberId: "m3", amount: 100 },
+        ],
+      }),
+    ];
+    const balances = calculateBalances(expenses, members);
+    const map = new Map(balances.map((b) => [b.memberId, b.net]));
+    expect(map.get("m1")).toBe(100);
+    expect(map.get("m2")).toBe(0);
+    expect(map.get("m3")).toBe(-100);
+  });
+
+  it("applies full and partial repayments and stays accurate when new expenses are added", () => {
+    const expenses = [
+      makeExpense({
+        id: "e1",
+        payerId: "m1",
+        totalAmount: 200,
+        shares: [
+          { memberId: "m1", amount: 100 },
+          { memberId: "m2", amount: 100 },
+        ],
+      }),
+    ];
+    const repayments = [
+      { id: "r1", from: "m2", to: "m1", amount: 60, date: "2025-01-02" },
+    ];
+    const balances = calculateBalances(expenses, members, repayments);
+    const map = new Map(balances.map((b) => [b.memberId, b.net]));
+    expect(map.get("m1")).toBe(40);
+    expect(map.get("m2")).toBe(-40);
+
+    // Adding a new expense preserves the prior repayment
+    const moreExpenses = [
+      ...expenses,
+      makeExpense({
+        id: "e2",
+        payerId: "m1",
+        totalAmount: 100,
+        shares: [
+          { memberId: "m1", amount: 50 },
+          { memberId: "m2", amount: 50 },
+        ],
+      }),
+    ];
+    const nextSettlements = simplifyDebts(moreExpenses, members, undefined, repayments);
+    expect(nextSettlements).toHaveLength(1);
+    expect(nextSettlements[0]).toEqual({ from: "m2", to: "m1", amount: 90 });
+  });
 });
 
 describe("simplifyDebts", () => {

@@ -61,27 +61,27 @@ export default function MemberPanel({ members, onAdd, onRemove, onUpdateMember }
             <span
               key={m.id}
               className="inline-flex items-center gap-1.5 text-sm pl-1.5 pr-1 py-1 rounded-full animate-fadeIn"
-              style={{ background: "var(--border)", color: "var(--text-primary)", animationDelay: `${idx * 30}ms` }}
+              style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface)", animationDelay: `${idx * 30}ms` }}
             >
               <Avatar name={m.name} size="sm" />
               <span className="pl-0.5">{m.name}</span>
               {m.paymentHandle && (
-                <span className="text-[10px] px-1 py-0.5 rounded" style={{ background: "var(--md-sys-color-primary-container)", color: "var(--md-sys-color-on-primary-container)" }}>
+                <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: "var(--md-sys-color-primary-container)", color: "var(--md-sys-color-on-primary-container)" }}>
                   {m.paymentApp === "venmo" ? "V" : m.paymentApp === "paypal" ? "P" : "$"}
                 </span>
               )}
               <button
                 onClick={() => startEditing(m)}
-                className="hover:text-primary transition-colors min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full"
-                style={{ color: "var(--text-muted)" }}
+                className="transition-colors min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full hover:opacity-80"
+                style={{ color: "var(--md-sys-color-on-surface-variant)" }}
                 aria-label={`Edit payment info for ${m.name}`}
               >
-                <LinkIcon className="w-3 h-3" />
+                <LinkIcon className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => handleRemove(m)}
-                className="hover:text-red-500 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center rounded-full hover:bg-red-50 dark:hover:bg-red-900/20"
-                style={{ color: "var(--text-muted)" }}
+                className="hover:text-red-500 transition-colors min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full hover:bg-red-50 dark:hover:bg-red-900/20"
+                style={{ color: "var(--md-sys-color-on-surface-variant)" }}
                 aria-label={`Remove ${m.name}`}
               >
                 <XIcon className="w-3.5 h-3.5" />
@@ -135,7 +135,7 @@ export default function MemberPanel({ members, onAdd, onRemove, onUpdateMember }
           <button
             onClick={handleAdd}
             className="text-sm px-4 py-2 rounded-lg transition-opacity btn-press min-h-[44px] min-w-[44px] flex items-center justify-center font-bold"
-            style={{ background: "var(--border)", color: "var(--text-secondary)" }}
+            style={{ background: "var(--md-sys-color-surface-container-high)", color: "var(--md-sys-color-on-surface)" }}
             aria-label="Add member"
           >
             <PlusIcon className="w-4 h-4" />

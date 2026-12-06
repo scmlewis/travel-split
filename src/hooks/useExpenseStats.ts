@@ -86,10 +86,20 @@ export function useExpenseStats(
     const memberIdx = new Map(memberSpending.map((ms, i) => [ms.memberId, i]));
 
     for (const exp of expenses) {
-      const paidIdx = memberIdx.get(exp.payerId);
-      if (paidIdx !== undefined) {
-        memberSpending[paidIdx].totalPaid += exp.totalAmount * exp.exchangeRate;
-        memberSpending[paidIdx].expenseCount++;
+      if (exp.payers && exp.payers.length > 0) {
+        for (const p of exp.payers) {
+          const paidIdx = memberIdx.get(p.memberId);
+          if (paidIdx !== undefined) {
+            memberSpending[paidIdx].totalPaid += p.amount * exp.exchangeRate;
+            memberSpending[paidIdx].expenseCount++;
+          }
+        }
+      } else {
+        const paidIdx = memberIdx.get(exp.payerId);
+        if (paidIdx !== undefined) {
+          memberSpending[paidIdx].totalPaid += exp.totalAmount * exp.exchangeRate;
+          memberSpending[paidIdx].expenseCount++;
+        }
       }
       for (const share of exp.shares) {
         const owedIdx = memberIdx.get(share.memberId);

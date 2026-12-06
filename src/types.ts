@@ -87,6 +87,15 @@ export interface ExpenseTemplate {
   notes?: string;
 }
 
+export interface Repayment {
+  id: string;
+  from: string;
+  to: string;
+  amount: number;
+  date: string;
+  note?: string;
+}
+
 export interface Group {
   id: string;
   name: string;
@@ -94,6 +103,7 @@ export interface Group {
   expenses: Expense[];
   baseCurrency: CurrencyCode;
   paidSettlements: Record<string, boolean | SettlementPayment>;
+  repayments?: Repayment[];
   customCategories?: string[];
   budget?: number;
 }
