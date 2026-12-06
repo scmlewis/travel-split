@@ -38,19 +38,19 @@
   --m3-primary-99: #FAFAFA;
   --m3-primary-100: #FFFFFF;
 
-  /* Accent (electric blue — amounts, active states, progress) */
+  /* Accent (International Orange — editorial signal accent) */
   --m3-accent-0: #000000;
-  --m3-accent-10: #001A3D;
-  --m3-accent-20: #00337A;
-  --m3-accent-30: #004DB7;
-  --m3-accent-40: #2563EB;
-  --m3-accent-50: #4A7FF0;
-  --m3-accent-60: #709BF5;
-  --m3-accent-70: #96B7FA;
-  --m3-accent-80: #BCD3FF;
-  --m3-accent-90: #D6E5FF;
-  --m3-accent-95: #EBF1FF;
-  --m3-accent-99: #F8FAFF;
+  --m3-accent-10: #421200;
+  --m3-accent-20: #6B2104;
+  --m3-accent-30: #9E3408;
+  --m3-accent-40: #D94E0F;
+  --m3-accent-50: #E85D1F;
+  --m3-accent-60: #F26A2E;
+  --m3-accent-70: #F78F5E;
+  --m3-accent-80: #FBB694;
+  --m3-accent-90: #FCE4D8;
+  --m3-accent-95: #FDF1EB;
+  --m3-accent-99: #FFFAF7;
   --m3-accent-100: #FFFFFF;
 
   /* Secondary (neutral tones, merged from cool slate) */
@@ -98,44 +98,44 @@
   --m3-error-99: #FFFBFF;
   --m3-error-100: #FFFFFF;
 
-  /* Neutral (true neutral gray — removed blue tint) */
+  /* Neutral (warm archival paper & obsidian charcoal) */
   --m3-neutral-0: #000000;
-  --m3-neutral-4: #0A0A0A;
-  --m3-neutral-6: #111111;
-  --m3-neutral-10: #1A1A1A;
-  --m3-neutral-12: #1F1F1F;
-  --m3-neutral-17: #2B2B2B;
-  --m3-neutral-20: #333333;
-  --m3-neutral-22: #383838;
-  --m3-neutral-24: #3D3D3D;
-  --m3-neutral-30: #4D4D4D;
-  --m3-neutral-40: #666666;
-  --m3-neutral-50: #808080;
-  --m3-neutral-60: #999999;
-  --m3-neutral-70: #B3B3B3;
-  --m3-neutral-80: #CCCCCC;
-  --m3-neutral-87: #DEDEDE;
-  --m3-neutral-90: #E6E6E6;
-  --m3-neutral-92: #EBEBEB;
-  --m3-neutral-94: #F0F0F0;
-  --m3-neutral-95: #F2F2F2;
-  --m3-neutral-96: #F5F5F5;
-  --m3-neutral-98: #FAFAFA;
-  --m3-neutral-99: #FCFCFC;
+  --m3-neutral-4: #0B0A09;
+  --m3-neutral-6: #11100E;
+  --m3-neutral-10: #181614;
+  --m3-neutral-12: #1B1916;
+  --m3-neutral-17: #25231F;
+  --m3-neutral-20: #2E2B26;
+  --m3-neutral-22: #35312C;
+  --m3-neutral-24: #3C3832;
+  --m3-neutral-30: #4E4941;
+  --m3-neutral-40: #645E55;
+  --m3-neutral-50: #7E776C;
+  --m3-neutral-60: #999185;
+  --m3-neutral-70: #B5ADA0;
+  --m3-neutral-80: #CFC8BC;
+  --m3-neutral-87: #DED8CB;
+  --m3-neutral-90: #E6E0D4;
+  --m3-neutral-92: #ECE7DC;
+  --m3-neutral-94: #F1EDE4;
+  --m3-neutral-95: #F5F2EB;
+  --m3-neutral-96: #F8F6F0;
+  --m3-neutral-98: #F5F2EB;
+  --m3-neutral-99: #FFFDF9;
   --m3-neutral-100: #FFFFFF;
 
-  /* Neutral Variant (true neutral gray) */
+  /* Neutral Variant (warm stone) */
   --m3-neutral-variant-0: #000000;
-  --m3-neutral-variant-20: #333333;
-  --m3-neutral-variant-30: #4D4D4D;
-  --m3-neutral-variant-40: #666666;
-  --m3-neutral-variant-50: #808080;
-  --m3-neutral-variant-60: #999999;
-  --m3-neutral-variant-70: #B3B3B3;
-  --m3-neutral-variant-80: #CCCCCC;
-  --m3-neutral-variant-90: #E6E6E6;
-  --m3-neutral-variant-95: #F2F2F2;
-  --m3-neutral-variant-99: #FCFCFC;
+  --m3-neutral-variant-20: #302C27;
+  --m3-neutral-variant-30: #575148;
+  --m3-neutral-variant-40: #6E675C;
+  --m3-neutral-variant-50: #877F73;
+  --m3-neutral-variant-60: #A39B8E;
+  --m3-neutral-variant-70: #BDB6A9;
+  --m3-neutral-variant-80: #DDD7CA;
+  --m3-neutral-variant-90: #ECE7DC;
+  --m3-neutral-variant-95: #F5F2EB;
+  --m3-neutral-variant-99: #FFFDF9;
   --m3-neutral-variant-100: #FFFFFF;
 }
 
@@ -180,14 +180,14 @@
   --md-sys-color-scrim: var(--m3-neutral-0);
   --md-sys-color-shadow: var(--m3-neutral-0);
 
-  /* Surface Containers (M3 elevation system) */
+  /* Surface Containers (Editorial paper hierarchy) */
   --md-sys-color-surface-dim: var(--m3-neutral-87);
-  --md-sys-color-surface-bright: var(--m3-neutral-98);
+  --md-sys-color-surface-bright: var(--m3-neutral-99);
   --md-sys-color-surface-container-lowest: var(--m3-neutral-100);
   --md-sys-color-surface-container-low: var(--m3-neutral-96);
-  --md-sys-color-surface-container: var(--m3-neutral-94);
+  --md-sys-color-surface-container: var(--m3-neutral-99);
   --md-sys-color-surface-container-high: var(--m3-neutral-92);
-  --md-sys-color-surface-container-highest: var(--m3-neutral-90);
+  --md-sys-color-surface-container-highest: var(--m3-neutral-87);
 
   /* State Layer Opacities */
   --md-sys-state-hover: 0.08;
@@ -203,10 +203,10 @@
    M3 DARK SCHEME — Semantic Tokens
    ============================================================ */
 .dark {
-  /* Primary (accent blue — interactive elements, amounts) */
+  /* Primary (International Orange on obsidian) */
   --md-sys-color-primary: var(--m3-accent-60);
-  --md-sys-color-on-primary: var(--m3-accent-10);
-  --md-sys-color-primary-container: var(--m3-accent-30);
+  --md-sys-color-on-primary: var(--m3-neutral-6);
+  --md-sys-color-primary-container: #3D1C0E;
   --md-sys-color-on-primary-container: var(--m3-accent-90);
 
   /* Secondary (neutral) */
@@ -870,9 +870,98 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   display: inline-flex;
   align-items: center;
   font-size: 10px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: var(--md-sys-shape-extra-small);
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface-variant);
   line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   EDITORIAL PASSPORT — Typography, Hero Canvas & Boarding Pass
+   ============================================================ */
+.font-editorial {
+  font-family: "Iowan Old Style", "New York", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.hero-canvas {
+  background: #1A1815;
+  color: #F6F2EA;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(24, 22, 20, 0.14);
+}
+
+.dark .hero-canvas {
+  background: linear-gradient(160deg, #1E1B18 0%, #151411 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.boarding-pass {
+  position: relative;
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 18px;
+  box-shadow: var(--md-sys-elevation-1);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.boarding-pass:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--md-sys-elevation-3);
+  border-color: var(--md-sys-color-primary);
+}
+
+.passport-perforation {
+  position: relative;
+  border-top: 1px dashed var(--md-sys-color-outline-variant);
+}
+
+.passport-perforation::before,
+.passport-perforation::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.passport-perforation::before {
+  left: -24px;
+}
+
+.passport-perforation::after {
+  right: -24px;
+}
+
+.stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+}
+
+.floating-dock {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: 0 10px 30px rgba(24, 22, 20, 0.14);
+}
+
+.dark .floating-dock {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }

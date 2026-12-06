@@ -5,6 +5,22 @@ import Avatar from "./Avatar";
 import { useToast } from "../hooks/useToast";
 import { PencilIcon, XIcon, ClipboardIcon, SearchIcon, FilterIcon, CheckSquareIcon, CheckIcon, ChevronIcon } from "./Icons";
 
+const CATEGORY_ACCENT: Record<string, { bg: string; fg: string; code: string }> = {
+  food: { bg: "rgba(217, 78, 15, 0.12)", fg: "#D94E0F", code: "FD" },
+  transport: { bg: "rgba(37, 99, 235, 0.12)", fg: "#2563EB", code: "TR" },
+  accommodation: { bg: "rgba(124, 58, 237, 0.12)", fg: "#7C3AED", code: "ST" },
+  activities: { bg: "rgba(5, 150, 105, 0.12)", fg: "#059669", code: "AC" },
+  shopping: { bg: "rgba(217, 119, 6, 0.12)", fg: "#D97706", code: "SH" },
+  utilities: { bg: "rgba(71, 85, 105, 0.14)", fg: "#475569", code: "UT" },
+  other: { bg: "rgba(100, 94, 85, 0.12)", fg: "#645E55", code: "OT" },
+};
+
+function getCategoryStyle(cat?: string) {
+  if (!cat) return CATEGORY_ACCENT.other;
+  if (cat in CATEGORY_ACCENT) return CATEGORY_ACCENT[cat];
+  return { bg: "rgba(217, 78, 15, 0.10)", fg: "#D94E0F", code: cat.slice(0, 2).toUpperCase() };
+}
+
 interface ExpenseLedgerProps {
   expenses: Expense[];
   members: Member[];
@@ -265,12 +281,24 @@ export default function ExpenseLedger({
                           }}
                         >
                           <div
-                            className="px-4 py-3 flex items-center justify-between gap-2 cursor-pointer"
+                            className="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer"
                             onClick={() => {
                               if (selectMode) toggleSelect(exp.id);
                               else setExpandedId(isExpanded ? null : exp.id);
                             }}
                           >
+                            {(() => {
+                              const catStyle = getCategoryStyle(cats[0]);
+                              return (
+                                <div
+                                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-mono text-[11px] font-bold tracking-wider"
+                                  style={{ background: catStyle.bg, color: catStyle.fg }}
+                                  aria-hidden="true"
+                                >
+                                  {catStyle.code}
+                                </div>
+                              );
+                            })()}
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                                 <span className="text-sm font-semibold truncate" style={{ color: "var(--md-sys-color-on-surface)" }}>

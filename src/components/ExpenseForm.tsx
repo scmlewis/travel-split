@@ -3,6 +3,7 @@ import type { Member, CurrencyCode, OmitExpenseId, SplitType, ExpenseItem, Expen
 import { CURRENCY_MAP, getCategoryLabel, todayString, generateId } from "../types";
 import { useToast } from "../hooks/useToast";
 import { CheckIcon, RepeatIcon, ClockIcon, UsersIcon } from "./Icons";
+import Avatar from "./Avatar";
 
 interface ExpenseFormProps {
   members: Member[];
@@ -404,27 +405,40 @@ export default function ExpenseForm({
         </div>
       )}
 
-      <div>
-        <label htmlFor="expense-title" className="block text-xs font-medium mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-          Title
-        </label>
-        <input
-          id="expense-title"
-          className="w-full rounded-lg px-3 py-2.5 text-sm min-h-[44px]"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g. Hotel, Dinner"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="expense-amount" className="block text-xs font-medium mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-          Amount
-        </label>
-        <div className="flex gap-2">
+      {/* Amount-First Hero Entry */}
+      <div
+        className="rounded-2xl p-4 text-center"
+        style={{
+          background: "var(--md-sys-color-surface-container-low)",
+          border: "1px solid var(--md-sys-color-outline-variant)",
+        }}
+      >
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <select
+            aria-label="Expense currency"
+            className="rounded-full px-3 py-1 text-xs font-mono font-semibold min-h-[32px]"
+            style={{
+              background: "var(--md-sys-color-surface-container)",
+              border: "1px solid var(--md-sys-color-outline-variant)",
+            }}
+            value={currency}
+            onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
+          >
+            {(Object.keys(CURRENCY_MAP) as CurrencyCode[]).map((c) => (
+              <option key={c} value={c}>
+                {c} ({CURRENCY_MAP[c].symbol})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-baseline justify-center gap-1">
+          <span className="text-2xl font-mono font-medium" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            {expenseSymbol}
+          </span>
           <input
             id="expense-amount"
-            className="flex-1 rounded-lg px-3 py-2.5 text-base font-bold font-mono tabular-nums min-h-[44px]"
+            className="w-44 text-center text-4xl font-bold font-mono tabular-nums bg-transparent border-0 outline-none focus:ring-0 p-1"
+            style={{ background: "transparent", border: "none", boxShadow: "none" }}
             type="number"
             inputMode="decimal"
             min="0"
@@ -433,79 +447,94 @@ export default function ExpenseForm({
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
           />
-          <select
-            aria-label="Expense currency"
-            className="w-24 rounded-lg px-3 py-2.5 text-sm min-h-[44px] font-semibold"
-            value={currency}
-            onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
-          >
-            {(Object.keys(CURRENCY_MAP) as CurrencyCode[]).map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
         </div>
+        {currency !== baseCurrency && (
+          <div className="mt-2 pt-2 flex items-center justify-center gap-2 text-xs" style={{ borderTop: "1px dashed var(--md-sys-color-outline-variant)", color: "var(--md-sys-color-on-surface-variant)" }}>
+            <span>1 {currency} =</span>
+            <input
+              aria-label="Exchange rate"
+              className="w-20 rounded-md px-2 py-1 text-xs font-mono text-center"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.0001"
+              value={rate}
+              onChange={(e) => setRate(e.target.value)}
+            />
+            <span className="font-mono font-semibold" style={{ color: "var(--md-sys-color-on-surface)" }}>
+              ≈ {baseSymbol}{(amountNum * rateNum).toFixed(2)}
+            </span>
+          </div>
+        )}
       </div>
 
-      {currency !== baseCurrency && (
-        <div
-          className="flex items-center gap-2 text-sm px-3 py-2 rounded-lg"
-          style={{ background: "var(--md-sys-color-surface-container)", color: "var(--md-sys-color-on-surface-variant)" }}
-        >
-          <span className="text-xs shrink-0">1 {currency} =</span>
-          <input
-            aria-label="Exchange rate"
-            className="w-24 rounded-lg px-2.5 py-1.5 text-sm min-h-[36px] font-mono"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.0001"
-            value={rate}
-            onChange={(e) => setRate(e.target.value)}
-          />
-          <span className="font-mono font-semibold text-sm ml-auto" style={{ color: "var(--md-sys-color-on-surface)" }}>
-            ≈ {baseSymbol}
-            {(amountNum * rateNum).toFixed(2)}
-          </span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Title & Date */}
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2.5">
         <div>
-          <label htmlFor="expense-date" className="block text-xs font-medium mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+          <label htmlFor="expense-title" className="block text-[11px] font-mono uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            What was it for?
+          </label>
+          <input
+            id="expense-title"
+            className="w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Hotel, Dinner"
+          />
+        </div>
+        <div>
+          <label htmlFor="expense-date" className="block text-[11px] font-mono uppercase tracking-wider mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
             Date
           </label>
           <input
             id="expense-date"
-            className="w-full rounded-lg px-3 py-2.5 text-sm min-h-[44px]"
+            className="w-full rounded-xl px-3 py-2.5 text-sm min-h-[44px]"
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
         </div>
-
-        {!useMultiPayer && (
-          <div>
-            <label htmlFor="expense-payer" className="block text-xs font-medium mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-              Paid by
-            </label>
-            <select
-              id="expense-payer"
-              className="w-full rounded-lg px-3 py-2.5 text-sm min-h-[44px]"
-              value={payerId}
-              onChange={(e) => setPayerId(e.target.value)}
-            >
-              <option value="">Who paid?</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
+
+      {/* 1-Tap Avatar Chips for Paid By */}
+      {!useMultiPayer && (
+        <div>
+          <label htmlFor="expense-payer" className="block text-[11px] font-mono uppercase tracking-wider mb-1.5" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+            Paid by
+          </label>
+          <select
+            id="expense-payer"
+            className="sr-only"
+            value={payerId}
+            onChange={(e) => setPayerId(e.target.value)}
+          >
+            <option value="">Who paid?</option>
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-1.5">
+            {members.map((m) => {
+              const selected = payerId === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setPayerId(m.id)}
+                  aria-pressed={selected}
+                  className={`flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full text-xs transition-all min-h-[38px] ${selected ? "gradient-accent font-semibold" : ""}`}
+                  style={!selected ? inactiveBtn : undefined}
+                >
+                  <Avatar name={m.name} size="sm" />
+                  <span>{m.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div>
         <label className="block text-xs font-medium mb-1" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>

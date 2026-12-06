@@ -4,6 +4,15 @@ import { useExpenseStats } from "../hooks/useExpenseStats";
 import { getCategoryLabel, formatDateShort } from "../types";
 import Avatar from "./Avatar";
 
+const CATEGORY_PALETTE = [
+  "#D94E0F", // International Orange
+  "#2F6F5E", // Sage Pine
+  "#3B5B8A", // Editorial Slate Blue
+  "#B58327", // Ochre Gold
+  "#7D4E57", // Mulberry
+  "#645E55", // Warm Stone
+];
+
 interface ExpenseStatsProps {
   expenses: import("../types").Expense[];
   members: Member[];
@@ -313,29 +322,48 @@ export default function ExpenseStats({ expenses, members, baseCurrency, baseSymb
           <div className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
             By Category
           </div>
-          <div className="space-y-3">
+          {/* Stacked editorial proportion bar */}
+          <div className="h-3 w-full rounded-full overflow-hidden flex gap-0.5 mb-4" style={{ background: "var(--md-sys-color-surface-container-highest)" }}>
             {stats.categoryBreakdown.map((cat, idx) => (
-              <div key={cat.category} className="transition-row row-enter" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms` }}>
-                <div className="flex items-center justify-between text-sm mb-1">
-                  <span style={{ color: "var(--md-sys-color-on-surface)" }}>{getCategoryLabel(cat.category)}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{cat.count}x</span>
-                    <span className="font-mono tabular-nums font-semibold amount-neutral">
-                      {baseSymbol}{cat.total.toFixed(2)}
+              <div
+                key={cat.category}
+                style={{
+                  width: `${Math.max(cat.percentage, 2)}%`,
+                  background: CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length],
+                }}
+                title={`${getCategoryLabel(cat.category)}: ${cat.percentage.toFixed(0)}%`}
+              />
+            ))}
+          </div>
+          <div className="space-y-3">
+            {stats.categoryBreakdown.map((cat, idx) => {
+              const barColor = CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length];
+              return (
+                <div key={cat.category} className="transition-row row-enter" style={{ animationDelay: `${Math.min(idx, 10) * 30}ms` }}>
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="flex items-center gap-2" style={{ color: "var(--md-sys-color-on-surface)" }}>
+                      <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: barColor }} />
+                      {getCategoryLabel(cat.category)}
                     </span>
-                    <span className="text-xs w-10 text-right" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
-                      {cat.percentage.toFixed(0)}%
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>{cat.count}x</span>
+                      <span className="font-mono tabular-nums font-semibold amount-neutral">
+                        {baseSymbol}{cat.total.toFixed(2)}
+                      </span>
+                      <span className="text-xs w-10 text-right font-mono" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
+                        {cat.percentage.toFixed(0)}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-surface-container-highest)" }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${(cat.total / maxCat) * 100}%`, background: barColor }}
+                    />
                   </div>
                 </div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--md-sys-color-surface-container-highest)" }}>
-                  <div
-                    className="h-full rounded-full gradient-accent transition-all duration-500"
-                    style={{ width: `${(cat.total / maxCat) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

@@ -8,9 +8,10 @@ import { useToast } from "./hooks/useToast";
 import { calculateBalances, simplifyDebts } from "./debtSolver";
 import { exportCSV, exportPDF } from "./exportUtils";
 import { buildShareUrl, decodeTripFromHash } from "./shareUtils";
+import { createSampleTrip } from "./sampleTrip";
 import TripList from "./components/TripList";
 import ThemeToggle from "./components/ThemeToggle";
-import { ArrowLeftIcon, XIcon, MoreIcon, RefreshIcon, UploadIcon, DownloadIcon, TrashIcon, SuitcaseIcon, PlusIcon, LayoutDashboardIcon, ListIcon, FileIcon, PencilIcon, UndoIcon, RedoIcon, BarChartIcon, UsersIcon, BookmarkIcon, TargetIcon, SettingsIcon, LinkIcon } from "./components/Icons";
+import { ArrowLeftIcon, XIcon, MoreIcon, RefreshIcon, UploadIcon, DownloadIcon, TrashIcon, PlusIcon, LayoutDashboardIcon, ListIcon, FileIcon, PencilIcon, UndoIcon, RedoIcon, BarChartIcon, UsersIcon, BookmarkIcon, TargetIcon, SettingsIcon, LinkIcon } from "./components/Icons";
 import SummaryCards from "./components/SummaryCards";
 import MemberPanel from "./components/MemberPanel";
 import ExpenseForm from "./components/ExpenseForm";
@@ -207,6 +208,18 @@ export default function App() {
     }));
     setLastPayerId("");
   }, [setAppState]);
+
+  const handleLoadSampleTrip = useCallback(() => {
+    const sample = createSampleTrip();
+    setAppState((prev) => ({
+      ...prev,
+      trips: [...prev.trips, sample],
+      currentTripId: sample.id,
+    }));
+    setActiveTab("overview");
+    setLastPayerId("");
+    addToast(`Loaded sample trip "${sample.name}"`);
+  }, [setAppState, addToast]);
 
   const handleSelectTrip = useCallback((id: string) => {
     setAppState((prev) => ({ ...prev, currentTripId: id }));
@@ -479,6 +492,7 @@ export default function App() {
           onCreate={handleCreateTrip}
           onDelete={handleDeleteTrip}
           onImportClick={() => fileInputRef.current?.click()}
+          onLoadSample={handleLoadSampleTrip}
           theme={theme}
           onThemeChange={setTheme}
         />
@@ -526,13 +540,12 @@ export default function App() {
           ) : (
             <button
               onClick={() => { setTripNameInput(currentTrip.name); setEditingTripName(true); }}
-              className="text-lg sm:text-xl font-bold truncate flex items-center gap-1.5 hover:opacity-70 transition-opacity min-h-[44px] min-w-0 flex-1"
+              className="font-editorial text-2xl sm:text-[26px] font-medium truncate flex items-center gap-2 hover:opacity-75 transition-opacity min-h-[44px] min-w-0 flex-1 text-left"
               style={{ color: "var(--md-sys-color-on-surface)" }}
               title="Click to rename trip"
             >
-              <SuitcaseIcon className="w-5 h-5 shrink-0" />
               <span className="truncate">{currentTrip.name}</span>
-              <PencilIcon className="w-3.5 h-3.5 shrink-0 opacity-50" />
+              <PencilIcon className="w-3.5 h-3.5 shrink-0 opacity-40" />
             </button>
           )}
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
@@ -556,19 +569,15 @@ export default function App() {
             >
               <RedoIcon className="w-4.5 h-4.5" />
             </button>
-            {!isReadOnly && (
-              <button
-                onClick={() => {
-                  setPendingTemplate(null);
-                  setShowForm(!showForm);
-                }}
-                className="gradient-accent text-sm px-3 sm:px-4 py-2 rounded-lg font-semibold btn-press min-h-[44px] flex items-center gap-1.5"
-                aria-label={showForm ? "Close expense form" : "Add expense"}
-              >
-                {showForm ? <XIcon className="w-5 h-5" /> : <PlusIcon className="w-5 h-5" />}
-                <span className="hidden sm:inline text-xs">Expense</span>
-              </button>
-            )}
+            <button
+              onClick={handleCopyShareLink}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:opacity-70 transition-opacity"
+              style={{ color: "var(--md-sys-color-on-surface-variant)" }}
+              title="Copy share link"
+              aria-label="Copy share link"
+            >
+              <LinkIcon className="w-4.5 h-4.5" />
+            </button>
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setShowMenu(!showMenu)}
@@ -705,6 +714,8 @@ export default function App() {
                 <SummaryCards
                   expenses={currentTrip.expenses}
                   memberCount={currentTrip.members.length}
+                  members={currentTrip.members}
+                  pendingTransfers={settlements.length}
                   baseSymbol={sym}
                   budget={currentTrip.budget}
                   baseCurrency={baseCurrency}
@@ -879,53 +890,68 @@ export default function App() {
 
       <nav
         className="fixed left-1/2 -translate-x-1/2 z-40"
-        style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+        style={{ bottom: "calc(0.85rem + env(safe-area-inset-bottom, 0px))" }}
         aria-label="Primary navigation"
       >
         <div
-          className="flex gap-1 rounded-full p-1"
-          style={{ background: "var(--md-sys-color-surface-container)", boxShadow: "var(--md-sys-elevation-2)" }}
+          className="floating-dock flex items-center gap-1 rounded-full px-1.5 py-1.5"
           role="tablist"
         >
           <button
             onClick={() => setActiveTab("overview")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "overview" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-sm transition-all min-h-[46px] sm:min-h-[42px] ${activeTab === "overview" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "overview"}
             aria-label="Overview tab"
           >
             <LayoutDashboardIcon className="w-4 h-4" />
-            <span className="text-[10px] sm:text-sm leading-none">Overview</span>
+            <span className="text-[10px] sm:text-xs leading-none">Overview</span>
           </button>
           <button
             onClick={() => setActiveTab("expenses")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "expenses" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-sm transition-all min-h-[46px] sm:min-h-[42px] ${activeTab === "expenses" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "expenses"}
             aria-label="Expenses tab"
           >
             <ListIcon className="w-4 h-4" />
-            <span className="text-[10px] sm:text-sm leading-none">Expenses</span>
+            <span className="text-[10px] sm:text-xs leading-none">Expenses</span>
           </button>
+
+          {!isReadOnly && (
+            <button
+              type="button"
+              onClick={() => {
+                setPendingTemplate(null);
+                setShowForm(!showForm);
+              }}
+              className="gradient-accent w-12 h-12 rounded-full flex items-center justify-center btn-press shadow-lg mx-1 shrink-0"
+              aria-label={showForm ? "Close expense form" : "Add expense"}
+              title="Add expense"
+            >
+              {showForm ? <XIcon className="w-5 h-5" /> : <PlusIcon className="w-5 h-5" />}
+            </button>
+          )}
+
           <button
             onClick={() => setActiveTab("stats")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "stats" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-sm transition-all min-h-[46px] sm:min-h-[42px] ${activeTab === "stats" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "stats"}
             aria-label="Stats tab"
           >
             <BarChartIcon className="w-4 h-4" />
-            <span className="text-[10px] sm:text-sm leading-none">Stats</span>
+            <span className="text-[10px] sm:text-xs leading-none">Stats</span>
           </button>
           <button
             onClick={() => setActiveTab("manage")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-sm transition-all min-h-[48px] sm:min-h-[44px] ${activeTab === "manage" ? "tab-active" : "tab-inactive"}`}
+            className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-sm transition-all min-h-[46px] sm:min-h-[42px] ${activeTab === "manage" ? "tab-active" : "tab-inactive"}`}
             role="tab"
             aria-selected={activeTab === "manage"}
             aria-label="Manage tab"
           >
             <SettingsIcon className="w-4 h-4" />
-            <span className="text-[10px] sm:text-sm leading-none">Manage</span>
+            <span className="text-[10px] sm:text-xs leading-none">Manage</span>
           </button>
         </div>
       </nav>
