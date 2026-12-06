@@ -7,6 +7,20 @@ import type { Theme } from "../hooks/useTheme";
 import { useToast } from "../hooks/useToast";
 import { XIcon, GlobeIcon, DownloadIcon } from "./Icons";
 
+const TRIP_MOODS = [
+  { accent: "#D94E0F", wash: "rgba(217, 78, 15, 0.09)" }, // Terracotta
+  { accent: "#2F6F5E", wash: "rgba(47, 111, 94, 0.09)" }, // Kyoto Matcha
+  { accent: "#3B5B8A", wash: "rgba(59, 91, 138, 0.09)" }, // Aegean Slate
+  { accent: "#C87A14", wash: "rgba(200, 122, 20, 0.10)" }, // Saffron Ochre
+  { accent: "#8E4460", wash: "rgba(142, 68, 96, 0.09)" }, // Mulberry
+];
+
+function getTripMood(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
+  return TRIP_MOODS[Math.abs(hash) % TRIP_MOODS.length];
+}
+
 interface TripListProps {
   trips: Group[];
   onSelect: (id: string) => void;
@@ -47,7 +61,7 @@ export default function TripList({
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col justify-center px-4 py-10 relative" style={{ background: "var(--md-sys-color-surface)" }}>
+    <div className="min-h-[100dvh] flex flex-col justify-center px-4 py-10 relative bg-ledger-grid">
       <div className="w-full max-w-xl mx-auto animate-scaleIn relative z-10">
         {/* Editorial Masthead */}
         <header className="flex items-end justify-between pb-6 mb-6" style={{ borderBottom: "1px solid var(--md-sys-color-outline-variant)" }}>
@@ -168,20 +182,27 @@ export default function TripList({
                   0,
                 );
                 const sym = CURRENCY_MAP[trip.baseCurrency]?.symbol ?? trip.baseCurrency;
+                const mood = getTripMood(trip.name);
                 return (
                   <div
                     key={trip.id}
-                    className="card boarding-pass overflow-hidden p-4 sm:p-5 group cursor-pointer row-enter"
-                    style={{ animationDelay: `${idx * 45}ms` }}
+                    className="card boarding-pass overflow-hidden group cursor-pointer row-enter"
+                    style={{
+                      animationDelay: `${idx * 45}ms`,
+                      backgroundImage: `radial-gradient(circle at 100% 0%, ${mood.wash}, transparent 55%)`,
+                    }}
                     onClick={() => onSelect(trip.id)}
                   >
-                    {/* Top Ticket Stub */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="stamp-badge" style={{ color: "var(--md-sys-color-primary)" }}>
-                            {trip.baseCurrency}
-                          </span>
+                    {/* Destination Mood Top Ribbon */}
+                    <div className="h-1.5 w-full" style={{ background: mood.accent }} />
+                    <div className="p-4 sm:p-5">
+                      {/* Top Ticket Stub */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="stamp-badge" style={{ color: mood.accent }}>
+                              {trip.baseCurrency}
+                            </span>
                           <span className="text-[11px] font-mono" style={{ color: "var(--md-sys-color-on-surface-variant)" }}>
                             {trip.expenses.length} {trip.expenses.length === 1 ? "ENTRY" : "ENTRIES"}
                           </span>
@@ -243,6 +264,7 @@ export default function TripList({
                           {totalSpent.toFixed(2)}
                         </div>
                       </div>
+                    </div>
                     </div>
                   </div>
                 );

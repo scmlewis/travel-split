@@ -965,3 +965,60 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .dark .floating-dock {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
+
+/* ============================================================
+   LIVELY TEXTURES & TRAVEL PURSE CONTAINER
+   ============================================================ */
+.bg-ledger-grid {
+  background-color: var(--md-sys-color-surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.travel-purse {
+  position: relative;
+  background: linear-gradient(155deg, #2B241E 0%, #1C1814 55%, #15120F 100%);
+  color: #FAF6EE;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 225, 190, 0.14);
+  box-shadow: 0 16px 38px rgba(24, 18, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.dark .travel-purse {
+  background: linear-gradient(155deg, #26201B 0%, #181512 60%, #12100E 100%);
+  border: 1px solid rgba(255, 210, 170, 0.14);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.travel-purse-stitch {
+  position: relative;
+  border-radius: 20px;
+  border: 1.5px dashed rgba(240, 196, 145, 0.24);
+}
+
+.travel-purse-clasp {
+  background: linear-gradient(180deg, #3D332B 0%, #241E19 100%);
+  border: 1px solid rgba(240, 196, 145, 0.28);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.bento-tile {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.bento-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--md-sys-elevation-2);
+}
+
+.bento-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

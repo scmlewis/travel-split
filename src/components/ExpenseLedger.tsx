@@ -3,22 +3,34 @@ import type { Expense, Member, CurrencyCode } from "../types";
 import { CURRENCY_MAP, getCategoryLabel, formatDateShort } from "../types";
 import Avatar from "./Avatar";
 import { useToast } from "../hooks/useToast";
-import { PencilIcon, XIcon, ClipboardIcon, SearchIcon, FilterIcon, CheckSquareIcon, CheckIcon, ChevronIcon } from "./Icons";
+import { PencilIcon, XIcon, ClipboardIcon, SearchIcon, FilterIcon, CheckSquareIcon, CheckIcon, ChevronIcon, UtensilsIcon, CompassIcon, HomeIcon, TicketIcon, BagIcon, ZapIcon, BookmarkIcon } from "./Icons";
 
-const CATEGORY_ACCENT: Record<string, { bg: string; fg: string; code: string }> = {
-  food: { bg: "rgba(217, 78, 15, 0.12)", fg: "#D94E0F", code: "FD" },
-  transport: { bg: "rgba(37, 99, 235, 0.12)", fg: "#2563EB", code: "TR" },
-  accommodation: { bg: "rgba(124, 58, 237, 0.12)", fg: "#7C3AED", code: "ST" },
-  activities: { bg: "rgba(5, 150, 105, 0.12)", fg: "#059669", code: "AC" },
-  shopping: { bg: "rgba(217, 119, 6, 0.12)", fg: "#D97706", code: "SH" },
-  utilities: { bg: "rgba(71, 85, 105, 0.14)", fg: "#475569", code: "UT" },
-  other: { bg: "rgba(100, 94, 85, 0.12)", fg: "#645E55", code: "OT" },
+const CATEGORY_ACCENT: Record<string, { bg: string; fg: string }> = {
+  food: { bg: "linear-gradient(135deg, rgba(217, 78, 15, 0.2), rgba(245, 158, 11, 0.12))", fg: "#D94E0F" },
+  transport: { bg: "linear-gradient(135deg, rgba(59, 91, 138, 0.2), rgba(37, 99, 235, 0.1))", fg: "#3B5B8A" },
+  accommodation: { bg: "linear-gradient(135deg, rgba(142, 68, 96, 0.2), rgba(124, 58, 237, 0.1))", fg: "#8E4460" },
+  activities: { bg: "linear-gradient(135deg, rgba(47, 111, 94, 0.22), rgba(16, 185, 129, 0.1))", fg: "#2F6F5E" },
+  shopping: { bg: "linear-gradient(135deg, rgba(217, 138, 31, 0.22), rgba(245, 158, 11, 0.1))", fg: "#C87A14" },
+  utilities: { bg: "linear-gradient(135deg, rgba(71, 85, 105, 0.2), rgba(100, 116, 139, 0.1))", fg: "#475569" },
+  other: { bg: "linear-gradient(135deg, rgba(100, 94, 85, 0.16), rgba(100, 94, 85, 0.08))", fg: "#645E55" },
 };
+
+function renderCategoryIcon(cat?: string) {
+  switch (cat) {
+    case "food": return <UtensilsIcon className="w-4 h-4" />;
+    case "transport": return <CompassIcon className="w-4 h-4" />;
+    case "accommodation": return <HomeIcon className="w-4 h-4" />;
+    case "activities": return <TicketIcon className="w-4 h-4" />;
+    case "shopping": return <BagIcon className="w-4 h-4" />;
+    case "utilities": return <ZapIcon className="w-4 h-4" />;
+    default: return <BookmarkIcon className="w-4 h-4" />;
+  }
+}
 
 function getCategoryStyle(cat?: string) {
   if (!cat) return CATEGORY_ACCENT.other;
   if (cat in CATEGORY_ACCENT) return CATEGORY_ACCENT[cat];
-  return { bg: "rgba(217, 78, 15, 0.10)", fg: "#D94E0F", code: cat.slice(0, 2).toUpperCase() };
+  return CATEGORY_ACCENT.food;
 }
 
 interface ExpenseLedgerProps {
@@ -291,11 +303,11 @@ export default function ExpenseLedger({
                               const catStyle = getCategoryStyle(cats[0]);
                               return (
                                 <div
-                                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-mono text-[11px] font-bold tracking-wider"
+                                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                                   style={{ background: catStyle.bg, color: catStyle.fg }}
                                   aria-hidden="true"
                                 >
-                                  {catStyle.code}
+                                  {renderCategoryIcon(cats[0])}
                                 </div>
                               );
                             })()}

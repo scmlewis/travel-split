@@ -508,7 +508,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-[100dvh] relative bg-ledger-grid">
       <div className="max-w-7xl mx-auto">
         <header
           className="sticky top-0 z-30 transition-shadow duration-200 shrink-0"
